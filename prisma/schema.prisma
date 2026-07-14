@@ -1,0 +1,317 @@
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+model User {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String    @unique
+  name      String
+  role      String    @default("STUDENT")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  profile  Profile?
+  resumes  Resume[]
+  jobs     JobApplication[]
+  notes    Note[]
+  projects Project[]
+
+  @@index([email])
+}
+
+model Profile {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @unique @db.Uuid
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  university     String?
+  major          String?
+  graduationYear Int?
+  gpa            Float?
+  skills         String // JSON string of skills
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@index([userId])
+}
+
+model Resume {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String // JSON string of resume data
+  score     Int? // ATS Score
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([userId])
+}
+
+model JobApplication {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   String
+  position  String
+  status    String    @default("DRAFT")
+  url       String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([userId])
+}
+
+model Note {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  tags      String? // Comma separated
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([userId])
+}
+
+model Project {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  url         String?
+  repository  String?
+  tags        String? // Comma separated
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([userId])
+}
+
+// --- ACADEMIC OS MODELS ---
+
+model University {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  courses   Course[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  universityId String     @db.Uuid
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  name         String     // e.g., "B.Tech", "B.Sc"
+  branches     Branch[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Branch {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId  String     @db.Uuid
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  name      String     // e.g., "Computer Science", "Mechanical"
+  semesters Semester[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Semester {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId  String    @db.Uuid
+  branch    Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  number    Int       // 1 to 8
+  subjects  Subject[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Subject {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  semesterId String   @db.Uuid
+  semester   Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  name       String
+  code       String?
+  credits    Int?
+  units      Unit[]
+  
+  attendances Attendance[]
+  marks       InternalMark[]
+  assignments Assignment[]
+  exams       Exam[]
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Unit {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId String   @db.Uuid
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  number    Int
+  name      String
+  weightage Int?     // e.g., percentage of marks expected
+  topics    Topic[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Topic {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unitId      String   @db.Uuid
+  unit        Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  
+  materials StudyMaterial[]
+  progress  StudentProgress[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StudyMaterial {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topicId     String   @db.Uuid
+  topic       Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  type        String   // "EXPLANATION", "FLASHCARD", "CONCEPT_MAP", "PYQ", "FORMULA_SHEET", "REVISION_NOTE", "IMPORTANT_Q", "VIVA_PREP"
+  content     String   // Markdown or JSON string
+  metadata    String?  // JSON string for extra info
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StudentProgress {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid
+  topicId   String   @db.Uuid
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  status    String   // "NOT_STARTED", "IN_PROGRESS", "MASTERED"
+  score     Float?   // Quiz score 0-100
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([userId, topicId])
+}
+
+model StudyPlan {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid
+  date      DateTime @db.Date
+  tasks     String   // JSON array of topicIds or descriptions
+  completed Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([userId, date])
+}
+
+// --- PERSONALIZED LEARNING MODELS ---
+
+model Attendance {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  subjectId   String   @db.Uuid
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  totalClasses Int      @default(0)
+  attended    Int      @default(0)
+  goal        Float    @default(75.0) // Percentage goal
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, subjectId])
+}
+
+model InternalMark {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  subjectId   String   @db.Uuid
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  examName    String   // e.g. "Mid Term 1"
+  score       Float
+  total       Float
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Assignment {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  subjectId   String   @db.Uuid
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title       String
+  dueDate     DateTime
+  status      String   // "PENDING", "COMPLETED"
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Exam {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  subjectId   String   @db.Uuid
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title       String   // e.g. "Final Exam"
+  date        DateTime
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Milestone {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  title       String
+  description String
+  achievedAt  DateTime @default(now())
+}
+
+model UserActionLog {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  actionType  String   // e.g., "VIEW_EASY_EXPLANATION", "FAIL_MCQ", "TIME_SPENT"
+  topicId     String?  @db.Uuid
+  subjectId   String?  @db.Uuid
+  metadata    String?  // JSON string (e.g., { "timeSpentSec": 120, "score": 0.5 })
+  createdAt   DateTime @default(now())
+  
+  @@index([userId, topicId])
+  @@index([createdAt])
+}
+
+// --- RAG VECTOR DATABASE ---
+
+model KnowledgeEmbedding {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  content   String   // The actual text content
+  sourceId  String   // Reference ID (e.g., Topic ID, Formula ID)
+  sourceType String  // e.g., "TOPIC", "PYQ", "FORMULA"
+  metadata  String?  // JSON string for extra info (citations, syllabus alignment)
+  
+  // pgvector extension must be enabled. 1536 is standard for OpenAI embeddings.
+  embedding Unsupported("vector(1536)")?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

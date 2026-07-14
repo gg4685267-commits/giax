@@ -1,8 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
 import { enforceRateLimit } from "@/server/ratelimit";
 
 // Untrusted FormData -> strictly validated, length-capped, range-checked.
@@ -14,9 +14,18 @@ const profileSchema = z.object({
 });
 
 export async function updateProfile(data: FormData) {
-  const userEmail = "gautam@giax.local";
-
   await enforceRateLimit("compute", 60);
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Identity comes from the authenticated session — never from the client.
+  if (!user) {
+    return { success: false, error: "You must be signed in to update your profile." };
+  }
+
   const parsed = profileSchema.safeParse({
     university: (data.get("university") as string) || null,
     major: (data.get("major") as string) || null,
@@ -28,18 +37,23 @@ export async function updateProfile(data: FormData) {
   }
   const { university, major, graduationYear, gpa } = parsed.data;
 
-  try {
-    const dbUser = await prisma.user.findUnique({ where: { email: userEmail } });
-    if (!dbUser) {
-      return { success: false, error: "Profile store unavailable in local mode." };
-    }
-    await prisma.profile.update({
-      where: { userId: dbUser.id },
-      data: { university, major, graduationYear, gpa },
-    });
-    revalidatePath("/settings/profile");
-    return { success: true };
-  } catch {
-    return { success: false, error: "Could not save — database unavailable in local mode." };
+  // RLS guarantees a user can only upsert their OWN row (auth.uid() = id).
+  const { error } = await supabase.from("profiles").upsert(
+    {
+      id: user.id,
+      email: user.email,
+      university,
+      major,
+      graduation_year: graduationYear,
+      gpa,
+    },
+    { onConflict: "id" },
+  );
+
+  if (error) {
+    return { success: false, error: "Could not save your profile." };
   }
+
+  revalidatePath("/settings/profile");
+  return { success: true };
 }

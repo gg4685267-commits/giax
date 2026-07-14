@@ -1,40 +1,41 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { ProfileForm } from "./profile-form";
+import { ProfileForm, type ProfileFormData } from "./profile-form";
 import { AccentPicker } from "@/components/accent-picker";
-import prisma from "@/lib/prisma";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export default async function ProfilePage() {
-  const userEmail = "gautam@giax.local";
-  const userName = "Gautam";
-
-  // Local-first: try the DB, but fall back to defaults if it is unavailable.
-  let profile: {
-    userId: string;
-    skills: string;
-    university: string | null;
-    major: string | null;
-    graduationYear: number | null;
-    gpa: number | null;
-  } = {
-    userId: "gautam",
-    skills: "[]",
+  let profile: ProfileFormData = {
     university: null,
     major: null,
     graduationYear: null,
     gpa: null,
   };
+  let email: string | null = null;
 
-  try {
-    let dbUser = await prisma.user.findUnique({ where: { email: userEmail } });
-    if (!dbUser) {
-      dbUser = await prisma.user.create({
-        data: { email: userEmail, name: userName, role: "STUDENT" },
-      });
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    email = user?.email ?? null;
+
+    if (user) {
+      // RLS ensures this only ever returns the signed-in user's own row.
+      const { data } = await supabase
+        .from("profiles")
+        .select("university, major, graduation_year, gpa")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (data) {
+        profile = {
+          university: data.university,
+          major: data.major,
+          graduationYear: data.graduation_year,
+          gpa: data.gpa,
+        };
+      }
     }
-    const existing = await prisma.profile.findUnique({ where: { userId: dbUser.id } });
-    profile = existing ?? (await prisma.profile.create({ data: { userId: dbUser.id, skills: "[]" } }));
-  } catch {
-    // Database unavailable in local mode — render with defaults.
   }
 
   return (
@@ -42,7 +43,7 @@ export default async function ProfilePage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
         <p className="text-muted-foreground text-lg">
-          Manage your academic details and student profile.
+          {email ? `Signed in as ${email}.` : "Manage your academic details and student profile."}
         </p>
       </div>
 

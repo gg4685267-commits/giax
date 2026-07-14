@@ -5,9 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { updateProfile } from "./actions";
-import { Profile } from "@prisma/client";
 
-export function ProfileForm({ initialData }: { initialData: Partial<Profile> }) {
+export interface ProfileFormData {
+  university?: string | null;
+  major?: string | null;
+  graduationYear?: number | null;
+  gpa?: number | null;
+}
+
+export function ProfileForm({ initialData }: { initialData: ProfileFormData }) {
   const [isPending, startTransition] = useTransition();
 
   async function handleSubmit(formData: FormData) {

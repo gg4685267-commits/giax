@@ -1,32 +1,48 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import {
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  isSupabaseConfigured,
+} from "@/lib/supabase/config";
 
 /**
- * GIAx security proxy (Next.js 16 renamed `middleware` → `proxy`).
+ * GIAx security + auth proxy (Next.js 16 renamed `middleware` -> `proxy`).
  *
- * Injects a per-request, nonce-based Content-Security-Policy — the single
- * biggest defence-in-depth control this app was missing. Scripts are locked to
- * a fresh random nonce + `strict-dynamic` (so an injected inline/3rd-party
- * <script> cannot execute even if an XSS sink ever appeared); styles allow
- * `unsafe-inline` because Framer Motion, react-three-fiber, Recharts/ECharts
- * and Tailwind arbitrary values all set inline `style` attributes (style
- * injection is a far weaker vector than script injection).
+ * Responsibilities, in order:
+ *  1. Mint a per-request nonce and build a strict Content-Security-Policy.
+ *  2. Refresh the Supabase auth session cookie (so server components see a
+ *     valid session) using @supabase/ssr.
+ *  3. Gate the app: unauthenticated users are redirected to /login for any
+ *     non-public route. If Supabase is not configured, auth is skipped and the
+ *     app runs in local-first mode (no lock-out).
+ *  4. Attach the CSP to whatever response we return.
  *
- * Because a fresh nonce is generated per request, every page must render
- * dynamically — the root layout sets `export const dynamic = "force-dynamic"`.
- *
- * Runtime note: Next 16 `proxy` runs on the Node.js runtime (edge is not
- * supported here), so `crypto.randomUUID()` / `Buffer` are available natively.
+ * Runtime: Next 16 `proxy` runs on the Node.js runtime.
  */
-export function proxy(request: NextRequest) {
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const isDev = process.env.NODE_ENV === "development";
 
-  // The browser itself only talks to our own origin (all AI provider calls
-  // happen server-side); provider hosts are listed as belt-and-suspenders and
-  // PostHog is only ever contacted when analytics is explicitly enabled.
+/** Routes reachable without a session. */
+const PUBLIC_PREFIXES = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/auth", // /auth/callback, /auth/signout, /auth/confirm
+  "/error",
+];
+
+function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+function buildCsp(nonce: string, isDev: boolean): string {
+  // The browser talks to our origin AND directly to Supabase (auth + data +
+  // realtime), so Supabase hosts must be allowed in connect-src.
   const connectSrc = [
     "'self'",
+    "https://*.supabase.co",
+    "wss://*.supabase.co",
     "https://*.posthog.com",
     "https://api.openai.com",
     "https://api.anthropic.com",
@@ -35,12 +51,12 @@ export function proxy(request: NextRequest) {
     ...(isDev ? ["ws:", "http://localhost:*"] : []),
   ].join(" ");
 
-  const cspHeader = `
+  return `
     default-src 'self';
     script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""};
     style-src 'self' 'unsafe-inline';
     style-src-attr 'unsafe-inline';
-    img-src 'self' blob: data:;
+    img-src 'self' blob: data: https://*.supabase.co https://avatars.githubusercontent.com https://lh3.googleusercontent.com;
     font-src 'self' data:;
     connect-src ${connectSrc};
     worker-src 'self' blob:;
@@ -55,23 +71,74 @@ export function proxy(request: NextRequest) {
   `
     .replace(/\s{2,}/g, " ")
     .trim();
+}
+
+export async function proxy(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const isDev = process.env.NODE_ENV === "development";
+  const csp = buildCsp(nonce, isDev);
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("Content-Security-Policy", cspHeader);
+  requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("Content-Security-Policy", cspHeader);
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
+
+  // ---- Auth (only when Supabase is configured) ----
+  if (isSupabaseConfigured()) {
+    const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request: { headers: requestHeaders } });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+        },
+      },
+    });
+
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user && !isPublicPath(request.nextUrl.pathname)) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        url.searchParams.set("redirectedFrom", request.nextUrl.pathname);
+        const redirect = NextResponse.redirect(url);
+        // Preserve any refreshed auth cookies on the redirect.
+        response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+        redirect.headers.set("Content-Security-Policy", csp);
+        return redirect;
+      }
+
+      // Signed-in users shouldn't sit on the login/register screens.
+      if (user && (request.nextUrl.pathname === "/login" || request.nextUrl.pathname === "/register")) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/academic";
+        url.search = "";
+        const redirect = NextResponse.redirect(url);
+        response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+        redirect.headers.set("Content-Security-Policy", csp);
+        return redirect;
+      }
+    } catch {
+      // Auth server transient failure: fail open (let the request through) so a
+      // network blip never takes the whole app down. Page-level checks re-verify.
+    }
+  }
+
+  response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 
 export const config = {
   matcher: [
-    /*
-     * Run on all paths EXCEPT static assets & image optimizer, and skip
-     * link-prefetch requests (they don't need the CSP header). Keeping the
-     * proxy off static assets preserves their CDN cacheability.
-     */
     {
       source: "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml).*)",
       missing: [

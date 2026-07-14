@@ -290,8 +290,44 @@ body {
 }
 .shine:hover::after { transform: translateX(120%); }
 
+/* Subtle developer-portal grid for the auth surface */
+.auth-grid {
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+  animation: auth-grid-drift 24s linear infinite;
+}
+@keyframes auth-grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 46px 46px, 46px 46px; }
+}
+
+/* Animated focus underline for auth inputs */
+.auth-field {
+  position: relative;
+}
+.auth-field input {
+  transition: border-color .2s ease;
+}
+.auth-field::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  height: 2px; width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--primary);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.auth-field:focus-within::after { transform: scaleX(1); }
+
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; }
   .glass-card, .card-3d, .shine::after { transition: none; }
   .glass-card:hover, .card-3d:hover { transform: none; }
+  .auth-grid { animation: none; }
+  .auth-field::after { transition: none; }
 }

@@ -3,6 +3,7 @@
 import { ThemeSwitcher } from "./theme-switcher";
 import { GlobalSearch } from "../global-search";
 import { Notifications } from "../notifications";
+import { UserMenu } from "./user-menu";
 
 export function Header() {
 
@@ -15,14 +16,7 @@ export function Header() {
         <ThemeSwitcher />
         <Notifications />
         <div className="flex items-center gap-2 pl-3 border-l border-border ml-2">
-          <div
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
-            title="Gautam"
-            aria-label="Gautam"
-          >
-            G
-          </div>
-          <span className="hidden text-sm font-medium sm:inline">Gautam</span>
+          <UserMenu />
         </div>
       </div>
     </header>

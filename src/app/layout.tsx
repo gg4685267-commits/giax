@@ -9,6 +9,7 @@ import { FloatingAIAssistant } from "@/components/layout/floating-ai-assistant";
 import { Onboarding } from "@/components/onboarding";
 import { AccentApplier } from "@/components/accent-applier";
 import { AICommandWheel } from "@/components/ui/ai-command-wheel";
+import { AppChrome } from "@/components/layout/app-chrome";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -48,17 +49,20 @@ export default function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <AppProviders>
               <AccentApplier />
-              <Sidebar />
-              <div className="flex w-full flex-col md:pl-64 min-h-screen">
-                <Header />
-                <main className="flex-1 p-6 overflow-auto">
-                  {children}
-                </main>
-              </div>
-              <Toaster />
-              <FloatingAIAssistant />
-              <AICommandWheel />
-              <Onboarding />
+              <AppChrome
+                sidebar={<Sidebar />}
+                header={<Header />}
+                extras={
+                  <>
+                    <Toaster />
+                    <FloatingAIAssistant />
+                    <AICommandWheel />
+                    <Onboarding />
+                  </>
+                }
+              >
+                {children}
+              </AppChrome>
             </AppProviders>
           </ThemeProvider>
         </body>

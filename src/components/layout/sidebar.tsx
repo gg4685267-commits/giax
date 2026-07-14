@@ -18,6 +18,10 @@ import {
   Award,
   Trophy,
   Orbit,
+  Timer,
+  Target,
+  Bookmark,
+  History,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -44,7 +48,16 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Practice",
     items: [
       { name: "Mock Tests", href: "/academic/mock-tests", icon: BrainCircuit },
+      { name: "Quiz History", href: "/academic/quiz-history", icon: History },
       { name: "Readiness AI", href: "/academic/intelligence", icon: Sparkles },
+    ],
+  },
+  {
+    label: "Study",
+    items: [
+      { name: "Study Log", href: "/academic/study-log", icon: Timer },
+      { name: "Goals", href: "/academic/goals", icon: Target },
+      { name: "Saved", href: "/academic/saved", icon: Bookmark },
     ],
   },
   {

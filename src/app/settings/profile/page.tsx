@@ -1,6 +1,5 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { ProfileForm, type ProfileFormData } from "./profile-form";
-import { AccentPicker } from "@/components/accent-picker";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -46,18 +45,6 @@ export default async function ProfilePage() {
           {email ? `Signed in as ${email}.` : "Manage your academic details and student profile."}
         </p>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>
-            Choose an accent colour. It recolours the whole app — buttons, active navigation, the brand icon and links.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AccentPicker />
-        </CardContent>
-      </Card>
 
       <Card>
         <CardHeader>

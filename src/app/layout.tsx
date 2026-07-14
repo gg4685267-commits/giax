@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { FloatingAIAssistant } from "@/components/layout/floating-ai-assistant";
 import { Onboarding } from "@/components/onboarding";
 import { AccentApplier } from "@/components/accent-applier";
+import { PreferencesApplier } from "@/components/preferences-applier";
 import { AICommandWheel } from "@/components/ui/ai-command-wheel";
 import { AppChrome } from "@/components/layout/app-chrome";
 import "./globals.css";
@@ -49,6 +50,7 @@ export default function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <AppProviders>
               <AccentApplier />
+              <PreferencesApplier />
               <AppChrome
                 sidebar={<Sidebar />}
                 header={<Header />}

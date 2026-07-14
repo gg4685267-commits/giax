@@ -331,3 +331,18 @@ body {
   .auth-grid { animation: none; }
   .auth-field::after { transition: none; }
 }
+
+/* User preference: reduce motion (Settings > Appearance) */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* User preference: compact density (Settings > Appearance) */
+:root[data-density="compact"] {
+  font-size: 14.5px;
+}

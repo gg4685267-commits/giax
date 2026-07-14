@@ -56,13 +56,15 @@ export class AIRouter {
         provider
       };
     } catch (error: unknown) {
-      // Fallback for when API keys are not present in local dev
+      // Log the real error server-side only; never return raw provider/internal
+      // error text to the caller (it can leak quota/account/endpoint detail).
+      console.error("[ai:router] request failed:", error);
       return {
         success: false,
         capability,
         response: `[Simulated response due to missing API keys] Provider: ${provider}. Action: ${capability}.`,
         provider,
-        error: error instanceof Error ? error.message : "Unknown error"
+        error: "AI request failed",
       }
     }
   }

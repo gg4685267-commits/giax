@@ -1,12 +1,39 @@
 import { AIProvider, AIMessage, AIGenerationOptions, AIGenerationResult } from '../types';
+import { aiFetch, providerError } from './http';
+
+const DEFAULT_OLLAMA_URL = 'http://localhost:11434';
+
+/**
+ * Validate the operator-supplied OLLAMA_BASE_URL to blunt SSRF: only http/https,
+ * and reject cloud-metadata / link-local targets. Falls back to localhost on any
+ * invalid value so a mis-set env can never redirect requests to an internal host.
+ */
+function resolveOllamaBaseUrl(): string {
+  const raw = process.env.OLLAMA_BASE_URL;
+  if (!raw) return DEFAULT_OLLAMA_URL;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return DEFAULT_OLLAMA_URL;
+    const host = u.hostname.toLowerCase();
+    const blocked =
+      host === '169.254.169.254' ||
+      host === 'metadata.google.internal' ||
+      host === '0.0.0.0' ||
+      host.startsWith('169.254.'); // link-local
+    if (blocked) return DEFAULT_OLLAMA_URL;
+    return u.origin;
+  } catch {
+    return DEFAULT_OLLAMA_URL;
+  }
+}
 
 export class OllamaProvider implements AIProvider {
   name = 'ollama' as const;
-  
+
   private baseUrl: string;
 
   constructor() {
-    this.baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
+    this.baseUrl = resolveOllamaBaseUrl();
   }
 
   isAvailable(): boolean {
@@ -25,7 +52,7 @@ export class OllamaProvider implements AIProvider {
       finalMessages = [{ role: 'system', content: options.systemPrompt }, ...messages];
     }
 
-    const response = await fetch(`${this.baseUrl}/api/chat`, {
+    const response = await aiFetch(`${this.baseUrl}/api/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -43,8 +70,7 @@ export class OllamaProvider implements AIProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Ollama API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     const data = await response.json();
@@ -74,7 +100,7 @@ export class OllamaProvider implements AIProvider {
       finalMessages = [{ role: 'system', content: options.systemPrompt }, ...messages];
     }
 
-    const response = await fetch(`${this.baseUrl}/api/chat`, {
+    const response = await aiFetch(`${this.baseUrl}/api/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -92,8 +118,7 @@ export class OllamaProvider implements AIProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Ollama API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     if (!response.body) throw new Error('Response body is null');

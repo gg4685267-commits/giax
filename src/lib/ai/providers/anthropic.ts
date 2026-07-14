@@ -1,4 +1,5 @@
 import { AIProvider, AIMessage, AIGenerationOptions, AIGenerationResult } from '../types';
+import { aiFetch, providerError } from './http';
 
 export class AnthropicProvider implements AIProvider {
   name = 'anthropic' as const;
@@ -22,7 +23,7 @@ export class AnthropicProvider implements AIProvider {
 
     const systemMessage = messages.find(m => m.role === 'system')?.content || options?.systemPrompt;
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await aiFetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -40,8 +41,7 @@ export class AnthropicProvider implements AIProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Anthropic API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     const data = await response.json();
@@ -73,7 +73,7 @@ export class AnthropicProvider implements AIProvider {
 
     const systemMessage = messages.find(m => m.role === 'system')?.content || options?.systemPrompt;
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await aiFetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -92,8 +92,7 @@ export class AnthropicProvider implements AIProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Anthropic API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     if (!response.body) throw new Error('Response body is null');

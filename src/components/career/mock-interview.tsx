@@ -4,7 +4,11 @@ import React, { useState, useEffect } from "react";
 import { PremiumCard } from "@/components/ui/premium-card";
 import { Button } from "@/components/ui/button";
 import { Mic, MicOff, PlayCircle, StopCircle, RefreshCw } from "lucide-react";
-import { careerService, InterviewQuestion, InterviewFeedback } from "@/server/services/career-service";
+import type { InterviewQuestion, InterviewFeedback } from "@/server/services/career-types";
+import {
+  generateInterviewQuestionsAction,
+  evaluateInterviewAnswerAction,
+} from "@/server/services/career-actions";
 
 export function MockInterview() {
   const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
@@ -16,7 +20,7 @@ export function MockInterview() {
 
   useEffect(() => {
     // Load some mock questions
-    careerService.generateInterviewQuestions("Full Stack Engineer", "mid").then(setQuestions);
+    generateInterviewQuestionsAction("Full Stack Engineer", "mid").then(setQuestions);
   }, []);
 
   const handleToggleRecording = () => {
@@ -35,7 +39,7 @@ export function MockInterview() {
     if (!answer) return;
     setIsAnalyzing(true);
     try {
-      const fb = await careerService.evaluateInterviewAnswer(questions[currentIndex].question, answer);
+      const fb = await evaluateInterviewAnswerAction(questions[currentIndex].question, answer);
       setFeedback(fb);
     } catch (e) {
       console.error(e);

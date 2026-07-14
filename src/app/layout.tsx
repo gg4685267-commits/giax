@@ -26,6 +26,13 @@ export const metadata: Metadata = {
   description: "Production-Grade AI Student Operating System",
 };
 
+/**
+ * Nonce-based CSP (see src/proxy.ts) is applied at request time, so every route
+ * must render dynamically — a fresh nonce cannot be baked into a statically
+ * pre-rendered page. This opts the whole app into dynamic rendering.
+ */
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{

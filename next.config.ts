@@ -11,8 +11,10 @@ const securityHeaders = [
     value: 'max-age=63072000; includeSubDomains; preload'
   },
   {
+    // The legacy XSS Auditor is removed from modern browsers and can enable
+    // XS-Leak side channels; disable it and rely on the CSP (see src/proxy.ts).
     key: 'X-XSS-Protection',
-    value: '1; mode=block'
+    value: '0'
   },
   {
     key: 'X-Frame-Options',

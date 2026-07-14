@@ -1,6 +1,7 @@
 "use server";
 
 import { getAllSubjectIds, getSubject } from './data/index';
+import { enforceRateLimit } from '@/server/ratelimit';
 
 export interface SearchResult {
   type: 'subject' | 'topic' | 'formula' | 'pyq' | 'lab';
@@ -12,8 +13,11 @@ export interface SearchResult {
 
 export async function searchAcademicKnowledge(query: string): Promise<SearchResult[]> {
   if (!query || query.trim().length < 2) return [];
-  
-  const q = query.toLowerCase();
+  await enforceRateLimit("compute", 60);
+
+  // Cap the query length: this runs substring scans across the whole corpus,
+  // so an unbounded query is a cheap CPU-DoS lever (OWASP A04).
+  const q = query.toLowerCase().slice(0, 100);
   const results: SearchResult[] = [];
   const subjectIds = getAllSubjectIds();
 

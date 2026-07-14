@@ -1,8 +1,17 @@
 "use server";
 
+import { z } from "zod";
 import { examEngine } from "./exam-engine";
 import { getSubject } from "./data/index";
 import type { QuizQuestion } from "./types";
+import { enforceRateLimit } from "@/server/ratelimit";
+
+/* ------------------------------------------------------------------ */
+/* Input validation — these are public, unauthenticated 'use server'   */
+/* endpoints on a public deployment, so every argument is treated as   */
+/* untrusted and strictly bounded to prevent CPU/DoS abuse (OWASP A04).*/
+/* ------------------------------------------------------------------ */
+const subjectIdSchema = z.string().trim().min(1).max(64);
 
 /* ------------------------------------------------------------------ */
 /* Serializable DTOs sent across the server-action boundary            */
@@ -75,7 +84,10 @@ export async function getMockExamAction(
   count = 10,
 ): Promise<MockQuestion[]> {
   try {
-    const pool = (await examEngine.generateMockExam(subjectId, count, false)) as QuizQuestion[];
+    await enforceRateLimit("compute", 60);
+    const id = subjectIdSchema.parse(subjectId);
+    const n = Math.min(50, Math.max(1, Math.floor(Number(count) || 10)));
+    const pool = (await examEngine.generateMockExam(id, n, false)) as QuizQuestion[];
     return pool
       .filter((q) => Array.isArray(q?.options) && q.options.length >= 2)
       .map((q, i) => normaliseQuestion(q, i));
@@ -87,7 +99,7 @@ export async function getMockExamAction(
 /** Number of quiz questions available for a subject (for the picker UI). */
 export async function getQuizCountAction(subjectId: string): Promise<number> {
   try {
-    const subject = await getSubject(subjectId);
+    const subject = await getSubject(subjectIdSchema.parse(subjectId));
     return subject?.quizBank?.length ?? 0;
   } catch {
     return 0;
@@ -103,14 +115,17 @@ export async function getStudyPlanAction(
   daysUntilExam: number,
   minutesPerDay: number,
 ): Promise<PlanDay[]> {
-  if (!subjectIds.length || daysUntilExam < 1 || minutesPerDay < 15) return [];
+  await enforceRateLimit("compute", 60);
 
-  const missions = await examEngine.generateStudyPlan(
-    subjectIds,
-    Math.min(daysUntilExam, 60),
-    minutesPerDay,
-    {},
+  // Bound and de-duplicate the subject list (each id triggers a data import).
+  const ids = Array.from(
+    new Set(z.array(subjectIdSchema).max(20).catch([]).parse(subjectIds)),
   );
+  const days = Math.min(60, Math.max(1, Math.floor(Number(daysUntilExam) || 0)));
+  const minutes = Math.min(600, Math.max(15, Math.floor(Number(minutesPerDay) || 0)));
+  if (!ids.length || days < 1 || minutes < 15) return [];
+
+  const missions = await examEngine.generateStudyPlan(ids, days, minutes, {});
 
   return missions.map((m) => ({
     date: m.date.toISOString(),

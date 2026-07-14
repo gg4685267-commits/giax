@@ -1,4 +1,5 @@
 import { AIProvider, AIMessage, AIGenerationOptions, AIGenerationResult } from '../types';
+import { aiFetch, assertModel, providerError } from './http';
 
 export class GeminiProvider implements AIProvider {
   name = 'gemini' as const;
@@ -7,54 +8,58 @@ export class GeminiProvider implements AIProvider {
     return !!process.env.GEMINI_API_KEY;
   }
 
+  private buildBody(messages: AIMessage[], options?: AIGenerationOptions) {
+    // Non-system turns map to user/model; the system prompt is delivered via
+    // Gemini's real top-level `systemInstruction` (NO role), keeping the
+    // system trust level separate from untrusted user content.
+    const contents = messages
+      .filter((m) => m.role !== 'system')
+      .map((msg) => ({
+        role: msg.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: msg.content }],
+      }));
+
+    const systemText =
+      options?.systemPrompt ??
+      messages.find((m) => m.role === 'system')?.content;
+    const systemInstruction = systemText ? { parts: [{ text: systemText }] } : undefined;
+
+    return {
+      contents,
+      systemInstruction,
+      generationConfig: {
+        temperature: options?.temperature ?? 0.7,
+        maxOutputTokens: options?.maxTokens,
+        stopSequences: options?.stopSequences,
+      },
+    };
+  }
+
   async generateText(messages: AIMessage[], options?: AIGenerationOptions): Promise<AIGenerationResult> {
     if (!this.isAvailable()) {
       throw new Error('Gemini API key not configured');
     }
 
-    const model = options?.model || 'gemini-1.5-pro';
-    
-    // Convert to Gemini format
-    const contents = messages.map(msg => ({
-      role: msg.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: msg.content }]
-    }));
+    const model = assertModel(options?.model || 'gemini-1.5-pro');
+    // Key goes in a header (x-goog-api-key), never the URL query string.
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-    let systemInstruction = undefined;
-    if (options?.systemPrompt) {
-      systemInstruction = {
-        role: 'user',
-        parts: [{ text: options.systemPrompt }]
-      };
-    }
-
-    // Gemini API v1beta
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`;
-    
-    const response = await fetch(url, {
+    const response = await aiFetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-goog-api-key': process.env.GEMINI_API_KEY || '',
       },
-      body: JSON.stringify({
-        contents,
-        systemInstruction,
-        generationConfig: {
-          temperature: options?.temperature ?? 0.7,
-          maxOutputTokens: options?.maxTokens,
-          stopSequences: options?.stopSequences,
-        }
-      }),
+      body: JSON.stringify(this.buildBody(messages, options)),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Gemini API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     const data = await response.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    
+
     return {
       text,
       provider: this.name,
@@ -72,43 +77,20 @@ export class GeminiProvider implements AIProvider {
       throw new Error('Gemini API key not configured');
     }
 
-    const model = options?.model || 'gemini-1.5-pro';
-    
-    const contents = messages.map(msg => ({
-      role: msg.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: msg.content }]
-    }));
+    const model = assertModel(options?.model || 'gemini-1.5-pro');
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
 
-    let systemInstruction = undefined;
-    if (options?.systemPrompt) {
-      systemInstruction = {
-        role: 'user',
-        parts: [{ text: options.systemPrompt }]
-      };
-    }
-
-    // streamGenerateContent endpoint
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${process.env.GEMINI_API_KEY}`;
-    
-    const response = await fetch(url, {
+    const response = await aiFetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-goog-api-key': process.env.GEMINI_API_KEY || '',
       },
-      body: JSON.stringify({
-        contents,
-        systemInstruction,
-        generationConfig: {
-          temperature: options?.temperature ?? 0.7,
-          maxOutputTokens: options?.maxTokens,
-          stopSequences: options?.stopSequences,
-        }
-      }),
+      body: JSON.stringify(this.buildBody(messages, options)),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Gemini API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     if (!response.body) throw new Error('Response body is null');
@@ -133,7 +115,7 @@ export class GeminiProvider implements AIProvider {
             if (textChunk) {
               yield textChunk;
             }
-          } catch (e) {
+          } catch {
             // Ignore parse errors on partial chunks
           }
         }

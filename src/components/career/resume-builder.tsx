@@ -5,7 +5,8 @@ import { PremiumCard } from "@/components/ui/premium-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileText, Wand2, Briefcase, GraduationCap, CheckCircle } from "lucide-react";
-import { careerService, ResumeData } from "@/server/services/career-service";
+import type { ResumeData } from "@/server/services/career-types";
+import { analyzeResumeAction } from "@/server/services/career-actions";
 
 export function ResumeBuilder() {
   const [resumeData, setResumeData] = useState<ResumeData>({
@@ -25,7 +26,7 @@ export function ResumeBuilder() {
     if (!jobDesc) return;
     setIsAnalyzing(true);
     try {
-      const result = await careerService.analyzeResumeForJob(resumeData, jobDesc);
+      const result = await analyzeResumeAction(resumeData, jobDesc);
       setAnalysisResult(result);
     } catch (e) {
       console.error(e);

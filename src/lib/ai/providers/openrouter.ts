@@ -1,4 +1,5 @@
 import { AIProvider, AIMessage, AIGenerationOptions, AIGenerationResult } from '../types';
+import { aiFetch, providerError } from './http';
 
 export class OpenRouterProvider implements AIProvider {
   name = 'openrouter' as const;
@@ -19,7 +20,7 @@ export class OpenRouterProvider implements AIProvider {
       finalMessages = [{ role: 'system', content: options.systemPrompt }, ...messages];
     }
 
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await aiFetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -37,8 +38,7 @@ export class OpenRouterProvider implements AIProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`OpenRouter API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
 
     const data = await response.json();
@@ -68,7 +68,7 @@ export class OpenRouterProvider implements AIProvider {
       finalMessages = [{ role: 'system', content: options.systemPrompt }, ...messages];
     }
 
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await aiFetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -87,8 +87,7 @@ export class OpenRouterProvider implements AIProvider {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`OpenRouter API error (${response.status}): ${errorText}`);
+      throw await providerError(this.name, response);
     }
     
     if (!response.body) throw new Error('Response body is null');

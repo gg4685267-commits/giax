@@ -57,6 +57,7 @@ export type Database = {
           major: string | null
           onboarding_complete: boolean
           telemetry_flags: Json
+          feature_flags: Json
           target_exam_date: string | null
           timezone: string
           university: string | null
@@ -80,6 +81,7 @@ export type Database = {
           major?: string | null
           onboarding_complete?: boolean
           telemetry_flags?: Json
+          feature_flags?: Json
           target_exam_date?: string | null
           timezone?: string
           university?: string | null
@@ -103,6 +105,7 @@ export type Database = {
           major?: string | null
           onboarding_complete?: boolean
           telemetry_flags?: Json
+          feature_flags?: Json
           target_exam_date?: string | null
           timezone?: string
           university?: string | null
@@ -365,6 +368,45 @@ export type Database = {
           score?: number
           total?: number
           findings?: Json
+          created_at?: string
+        }
+        Relationships: []
+      }
+      readiness_snapshots: {
+        Row: {
+          id: string
+          user_id: string
+          subject_id: string
+          exam_date: string | null
+          predicted: number
+          ci_low: number
+          ci_high: number
+          evidence_n: number
+          actual: number | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          subject_id: string
+          exam_date?: string | null
+          predicted: number
+          ci_low: number
+          ci_high: number
+          evidence_n?: number
+          actual?: number | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          subject_id?: string
+          exam_date?: string | null
+          predicted?: number
+          ci_low?: number
+          ci_high?: number
+          evidence_n?: number
+          actual?: number | null
           created_at?: string
         }
         Relationships: []

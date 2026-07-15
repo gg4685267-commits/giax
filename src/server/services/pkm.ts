@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { MISCONCEPTIONS, misconceptionFor } from "@/lib/academic/data/misconceptions";
+import { traceRootCause, type RootCause } from "@/server/services/concept-graph";
 
 /**
  * Personal Knowledge Model — MVP slice (Features 1, 2, 7).
@@ -626,6 +627,42 @@ export async function getHonestReadiness(
       : `Only ${evidenceN} answers so far, so this band is wide. It narrows as you practise.`,
     enoughData,
   };
+}
+
+/* ========================================================================== */
+/* Feature 3 — Prerequisite Tracer (root cause, not symptom)                   */
+/* ========================================================================== */
+
+/** Trace a failed concept upstream through the syllabus DAG using YOUR mastery. */
+export async function traceConcept(conceptId: string): Promise<RootCause | null> {
+  const { supabase, user } = await requireUser();
+  if (!user) return null;
+
+  const { data } = await supabase
+    .from("concept_state")
+    .select("concept_id, mastery")
+    .limit(2000);
+  const mastery = new Map<string, number>((data ?? []).map((r) => [r.concept_id, Number(r.mastery)]));
+  return traceRootCause(conceptId, mastery);
+}
+
+/** Root-cause the weakest concepts in one pass (used by the Readiness page). */
+export async function traceWeakest(limit = 3): Promise<RootCause[]> {
+  const { supabase, user } = await requireUser();
+  if (!user) return [];
+
+  const { data } = await supabase
+    .from("concept_state")
+    .select("concept_id, mastery")
+    .order("mastery", { ascending: true })
+    .limit(2000);
+  if (!data || data.length === 0) return [];
+
+  const mastery = new Map<string, number>(data.map((r) => [r.concept_id, Number(r.mastery)]));
+  const targets = data.slice(0, limit);
+  const traces = await Promise.all(targets.map((t) => traceRootCause(t.concept_id, mastery)));
+  // Only surface traces that actually found a deeper cause.
+  return traces.filter((t) => !t.isSymptomTheRoot);
 }
 
 /** Persist a prediction so it can later be scored against a real mark. */

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Gauge, AlertTriangle, Info, TrendingDown, Clock } from "lucide-react";
+import { Gauge, AlertTriangle, Info, TrendingDown, Clock, GitBranch, FileText } from "lucide-react";
 import {
   getCalibration,
   getMisconceptions,
@@ -7,7 +7,9 @@ import {
   getForecast,
   getChronotype,
   getHonestReadiness,
+  traceWeakest,
 } from "@/server/services/pkm";
+import { mineExamPatterns } from "@/server/services/exam-blueprint";
 import { getStudyPreferences } from "@/server/services/academic-data";
 import { getSessionUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -32,7 +34,7 @@ export default async function IntelligencePage() {
   const prefs = user ? await getStudyPreferences() : null;
   const examDate = prefs?.targetExamDate ?? null;
 
-  const [calibration, misconceptions, weak, forecast, chrono, readiness] = user
+  const [calibration, misconceptions, weak, forecast, chrono, readiness, traces] = user
     ? await Promise.all([
         getCalibration(90),
         getMisconceptions(12),
@@ -40,8 +42,12 @@ export default async function IntelligencePage() {
         getForecast(examDate),
         getChronotype(),
         getHonestReadiness(undefined, examDate),
+        traceWeakest(3),
       ])
-    : [null, [], [], null, null, null];
+    : [null, [], [], null, null, null, []];
+
+  // Feature 6 — mined from the real PYQ corpus (subject-agnostic sample: DSA).
+  const patterns = await mineExamPatterns("dsa");
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 p-2">
@@ -338,6 +344,136 @@ export default async function IntelligencePage() {
           </>
         )}
       </section>
+
+      {/* ---- Feature 3: Prerequisite tracer — root cause, not symptom ---- */}
+      {user && traces.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <GitBranch className="h-5 w-5" /> Root cause, not symptom
+          </h2>
+          {traces.map((t) => (
+            <PremiumCard key={t.symptom?.conceptId} className="space-y-3">
+              <p className="text-sm text-muted-foreground">{t.note}</p>
+              <ol className="space-y-2">
+                {[t.symptom!, ...t.chain].map((s, i) => (
+                  <li key={s.conceptId} className="flex items-start gap-3">
+                    <span
+                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
+                        i === 0
+                          ? "bg-secondary text-muted-foreground"
+                          : i === t.chain.length
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-secondary text-muted-foreground"
+                      }`}
+                    >
+                      {i === 0 ? "!" : i}
+                    </span>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">
+                        {s.title}
+                        <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground">
+                          {s.subjectId}
+                        </span>
+                        {s.crossSubject && (
+                          <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            cross-subject
+                          </span>
+                        )}
+                        {i === t.chain.length && i > 0 && (
+                          <span className="ml-1.5 text-[10px] font-semibold text-primary">← fix this</span>
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{s.evidence}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </PremiumCard>
+          ))}
+        </section>
+      )}
+
+      {/* ---- Feature 6: what the real papers actually ask ---- */}
+      {patterns && patterns.pyqCount > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <FileText className="h-5 w-5" /> What the real papers actually ask (DSA)
+          </h2>
+          <PremiumCard className="space-y-4">
+            <p className="text-sm text-muted-foreground">{patterns.note}</p>
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Unit weight — declared vs what papers did</p>
+              {patterns.units
+                .filter((u) => u.declaredWeight > 0 || u.observedWeight > 0)
+                .map((u) => {
+                  const drift = u.observedWeight - u.declaredWeight;
+                  return (
+                    <div key={u.unit} className="flex items-center gap-3 text-sm">
+                      <span className="w-40 shrink-0 truncate text-muted-foreground">
+                        U{u.unit} · {u.title}
+                      </span>
+                      <div className="h-1.5 flex-1 rounded-full bg-secondary">
+                        <div
+                          className="h-1.5 rounded-full bg-primary"
+                          style={{ width: `${Math.min(100, Math.round(u.observedWeight))}%` }}
+                        />
+                      </div>
+                      <span className="w-36 shrink-0 text-right tabular-nums text-muted-foreground">
+                        {Math.round(u.declaredWeight)}% → {Math.round(u.observedWeight)}%
+                        {Math.abs(drift) >= 8 && (
+                          <span className={drift > 0 ? "ml-1 text-amber-500" : "ml-1 text-sky-500"}>
+                            {drift > 0 ? "▲" : "▼"}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+            </div>
+
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="text-sm font-medium">What you&apos;re asked to DO</p>
+              {patterns.archetypes.slice(0, 5).map((a) => (
+                <div key={a.archetype} className="flex items-center gap-3 text-sm">
+                  <span className="w-36 shrink-0 text-muted-foreground">{a.archetype}</span>
+                  <div className="h-1.5 flex-1 rounded-full bg-secondary">
+                    <div
+                      className="h-1.5 rounded-full bg-primary"
+                      style={{ width: `${Math.round(a.share)}%` }}
+                    />
+                  </div>
+                  <span className="w-28 shrink-0 text-right tabular-nums text-muted-foreground">
+                    {Math.round(a.share)}% · ~{a.avgMarks.toFixed(0)} marks
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {patterns.repeatedQuestions.length > 0 && (
+              <div className="space-y-2 border-t border-border pt-3">
+                <p className="text-sm font-medium">
+                  Repeated across years — the highest-signal thing in the corpus
+                </p>
+                {patterns.repeatedQuestions.slice(0, 4).map((r, i) => (
+                  <div key={i} className="flex items-start gap-2 text-sm">
+                    <span className="mt-0.5 shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                      {r.years.length}×
+                    </span>
+                    <span className="flex-1 text-muted-foreground">
+                      {r.question.slice(0, 110)}
+                      {r.question.length > 110 ? "…" : ""}
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {r.years.join(", ")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </PremiumCard>
+        </section>
+      )}
 
       {/* ---- The older estimator, labelled honestly ---- */}
       <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">

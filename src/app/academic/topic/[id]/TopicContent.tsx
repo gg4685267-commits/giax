@@ -233,7 +233,7 @@ export default function TopicContent({
               <h3 className="text-orange-500">🎯 High-Yield Exam Questions</h3>
               <div className="space-y-4">
                 {pyqs.map((pyq, idx) => (
-                  <div key={idx} className="p-4 bg-background/50 rounded-lg border border-border/50">
+                  <div key={idx} className="p-4 bg-background rounded-lg border border-border/50">
                     <span className="text-xs font-bold text-orange-500 uppercase tracking-wider">
                       PYQ - {pyq.marks} Marks {pyq.years ? `(${pyq.years.join(", ")})` : ""}
                     </span>

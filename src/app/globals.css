@@ -190,147 +190,68 @@
 }
 
 @layer utilities {
+  /* Flat panel surface — no blur, no shadow stack. */
   .glass-panel {
-    @apply bg-background/60 backdrop-blur-md border border-border/50 shadow-sm;
+    @apply bg-background border border-border;
   }
-  .glass-card {
-    @apply bg-card/60 backdrop-blur-md border border-border/50 shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-0.5;
-  }
-  .animate-in-fade {
-    @apply opacity-0 animate-[fade-in_0.3s_ease-out_forwards];
-  }
-  .animate-in-slide {
-    @apply opacity-0 translate-y-4 animate-[slide-up_0.4s_ease-out_forwards];
-  }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 /* ============================================================= */
-/*  GIAx "AURORA DEPTH" — modern, dimensional visual system      */
-/*  Cascades across the whole app via body + .glass-card.        */
+/*  GIAx design system — MINIMAL                                 */
+/*  Flat surfaces, hairline borders, no blur/gradient/motion.    */
+/*  Hierarchy comes from spacing + type, not effects.            */
 /* ============================================================= */
-:root {
-  --giax-1: 99 102 241;   /* indigo  */
-  --giax-2: 139 92 246;   /* violet  */
-  --giax-3: 34 211 238;   /* cyan    */
-  --giax-4: 236 72 153;   /* pink    */
-}
 
-/* Minimal, flat application background (no aurora / no stars) */
 body {
   background: var(--background);
 }
 
-/* Dimensional glass cards — gradient hairline, sheen, 3D hover lift */
+/* Flat card surface (kept as a class so existing call sites work). */
 .glass-card {
-  position: relative;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015)),
-    color-mix(in oklch, var(--card) 76%, transparent);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  border: 1px solid rgb(255 255 255 / 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.06),
-    0 12px 34px -14px rgb(0 0 0 / 0.55);
-  transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s, border-color .4s;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-.glass-card::before {
-  content: "";
-  position: absolute; inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgb(255 255 255 / .10), transparent 60%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  opacity: .4; transition: opacity .3s;
-  pointer-events: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 .glass-card:hover {
-  transform: translateY(-2px);
-  border-color: rgb(255 255 255 / 0.14);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.08),
-    0 16px 40px -18px rgb(0 0 0 / 0.5);
+  border-color: color-mix(in oklch, var(--border) 60%, var(--foreground) 12%);
 }
 
-/* Light-mode tuning so the glass reads on bright backgrounds */
-:root:not(.dark) .glass-card {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.42)),
-    color-mix(in oklch, var(--card) 88%, transparent);
-  border-color: rgb(0 0 0 / 0.06);
-  box-shadow: 0 12px 30px -16px rgb(var(--giax-1) / 0.28);
+/* Decorative utilities intentionally neutralised — kept as no-ops so the
+   ~40 existing call sites keep compiling while the UI stays minimal. */
+.gradient-text { color: var(--foreground); }
+.giax-glow { box-shadow: none; }
+.card-3d { transform: none; }
+.card-3d:hover { transform: none; }
+.shine::after { content: none; }
+
+/* Entry "animations" are now instant: no fade, no slide. */
+.animate-in-fade,
+.animate-in-slide {
+  opacity: 1;
+  transform: none;
+  animation: none;
 }
 
-/* Reusable modern utilities */
-.gradient-text {
-  background: linear-gradient(120deg, var(--primary), color-mix(in oklch, var(--primary) 55%, #ffffff));
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-}
-.giax-glow { box-shadow: 0 0 42px -8px rgb(var(--giax-2) / 0.5); }
-.card-3d { transform-style: preserve-3d; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.card-3d:hover { transform: perspective(1000px) rotateX(4deg) rotateY(-4deg) translateY(-4px); }
-.shine { position: relative; overflow: hidden; }
-.shine::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.14) 48%, transparent 66%);
-  transform: translateX(-120%); transition: transform .7s;
-}
-.shine:hover::after { transform: translateX(120%); }
-
-/* Subtle developer-portal grid for the auth surface */
+/* Static grid for the auth surface — no drift animation. */
 .auth-grid {
   background-image:
-    linear-gradient(color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
-  animation: auth-grid-drift 24s linear infinite;
-}
-@keyframes auth-grid-drift {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 46px 46px, 46px 46px; }
+    linear-gradient(color-mix(in oklch, var(--border) 90%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--border) 90%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
 }
 
-/* Animated focus underline for auth inputs */
-.auth-field {
-  position: relative;
-}
-.auth-field input {
-  transition: border-color .2s ease;
-}
+/* Focus underline on auth inputs: instant, no transition. */
+.auth-field { position: relative; }
 .auth-field::after {
   content: "";
   position: absolute;
   left: 0; bottom: 0;
-  height: 2px; width: 100%;
-  transform: scaleX(0);
-  transform-origin: left;
+  height: 1px; width: 100%;
   background: var(--primary);
-  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  opacity: 0;
 }
-.auth-field:focus-within::after { transform: scaleX(1); }
-
-@media (prefers-reduced-motion: reduce) {
-  body::before { animation: none; }
-  .glass-card, .card-3d, .shine::after { transition: none; }
-  .glass-card:hover, .card-3d:hover { transform: none; }
-  .auth-grid { animation: none; }
-  .auth-field::after { transition: none; }
-}
+.auth-field:focus-within::after { opacity: 1; }
 
 /* User preference: reduce motion (Settings > Appearance) */
 :root[data-motion="reduced"] *,
@@ -343,6 +264,11 @@ body {
 }
 
 /* User preference: compact density (Settings > Appearance) */
-:root[data-density="compact"] {
-  font-size: 14.5px;
+:root[data-density="compact"] { font-size: 14.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }

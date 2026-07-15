@@ -49,7 +49,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
                     <div className="space-y-2">
                       {chapter.topics.map((topic) => (
                         <Link href={`/academic/topic/${topic.id}`} key={topic.id} className="block group">
-                          <div className="flex items-center justify-between p-3 rounded-lg bg-background/30 hover:bg-secondary/50 border border-transparent hover:border-border transition-all">
+                          <div className="flex items-center justify-between p-3 rounded-lg bg-background hover:bg-secondary/50 border border-transparent hover:border-border transition-all">
                             <span className="font-medium group-hover:text-primary transition-colors">{topic.title}</span>
                             
                             <span className="flex items-center gap-1 text-xs text-muted-foreground font-semibold bg-secondary px-2 py-1 rounded">

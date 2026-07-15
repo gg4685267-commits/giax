@@ -5,11 +5,8 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AppProviders } from "@/providers";
 import { Toaster } from "@/components/ui/sonner";
-import { FloatingAIAssistant } from "@/components/layout/floating-ai-assistant";
-import { Onboarding } from "@/components/onboarding";
 import { AccentApplier } from "@/components/accent-applier";
 import { PreferencesApplier } from "@/components/preferences-applier";
-import { AICommandWheel } from "@/components/ui/ai-command-wheel";
 import { AppChrome } from "@/components/layout/app-chrome";
 import "./globals.css";
 
@@ -35,6 +32,11 @@ export const metadata: Metadata = {
  */
 export const dynamic = "force-dynamic";
 
+/**
+ * Minimal shell: one sidebar + the ⌘K search in the header. The floating AI
+ * assistant, radial command wheel and onboarding overlay are deliberately gone —
+ * four competing navigation surfaces were the source of the clutter.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -54,14 +56,7 @@ export default function RootLayout({
               <AppChrome
                 sidebar={<Sidebar />}
                 header={<Header />}
-                extras={
-                  <>
-                    <Toaster />
-                    <FloatingAIAssistant />
-                    <AICommandWheel />
-                    <Onboarding />
-                  </>
-                }
+                extras={<Toaster />}
               >
                 {children}
               </AppChrome>

@@ -108,7 +108,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-border/60 bg-card/70 px-4 py-6 backdrop-blur-xl md:flex">
+    <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-border/60 bg-card px-4 py-6 md:flex">
       <div className="mb-6 flex items-center px-2">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
           <GraduationCap className="h-6 w-6" />

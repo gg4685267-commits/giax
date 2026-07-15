@@ -81,7 +81,7 @@ export function EmailAuthForm({ mode, next = "/academic" }: { mode: Mode; next?:
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+          className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           placeholder="you@example.com"
         />
       </div>
@@ -105,7 +105,7 @@ export function EmailAuthForm({ mode, next = "/academic" }: { mode: Mode; next?:
           minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+          className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           placeholder={mode === "signup" ? "At least 8 characters" : "••••••••"}
         />
       </div>

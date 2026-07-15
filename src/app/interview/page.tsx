@@ -150,7 +150,7 @@ export default function InterviewPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type your answer or use voice input..."
-            className="min-h-[100px] resize-none pr-32 bg-background/50"
+            className="min-h-[100px] resize-none pr-32 bg-background"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();

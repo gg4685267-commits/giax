@@ -113,7 +113,7 @@ export function DataControls() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="DELETE"
-              className="w-40 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-sm outline-none focus:border-destructive"
+              className="w-40 rounded-lg border border-border/70 bg-background px-3 py-2 text-sm outline-none focus:border-destructive"
             />
             <button
               onClick={deleteAccount}

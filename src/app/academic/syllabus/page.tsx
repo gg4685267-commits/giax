@@ -96,7 +96,7 @@ export default function SyllabusPage() {
                         const uOpen = openUnit === uKey;
                         const uDone = u.topics.filter((_, ti) => hydrated && checked[key(subj.subjectId, u.n, ti)]).length;
                         return (
-                          <div key={u.n} className="rounded-xl border border-border/50 bg-background/30">
+                          <div key={u.n} className="rounded-xl border border-border/50 bg-background">
                             <button
                               onClick={() => setOpenUnit(uOpen ? null : uKey)}
                               aria-expanded={uOpen}

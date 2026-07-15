@@ -243,7 +243,7 @@ export default function StudyPlanPage() {
                       {day.topics.map((t) => (
                         <li
                           key={t.id}
-                          className="flex items-center justify-between gap-3 rounded-lg bg-background/40 px-3 py-2"
+                          className="flex items-center justify-between gap-3 rounded-lg bg-background px-3 py-2"
                         >
                           <span className="font-medium">{t.title}</span>
                           <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">

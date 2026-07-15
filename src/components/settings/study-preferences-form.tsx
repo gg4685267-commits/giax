@@ -43,7 +43,7 @@ export function StudyPreferencesForm({ initial }: { initial: StudyPreferences })
             max={1440}
             value={dailyGoal}
             onChange={(e) => setDailyGoal(Number(e.target.value))}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
         </label>
         <label className="space-y-1.5">
@@ -54,7 +54,7 @@ export function StudyPreferencesForm({ initial }: { initial: StudyPreferences })
             max={240}
             value={sessionLen}
             onChange={(e) => setSessionLen(Number(e.target.value))}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
         </label>
         <label className="space-y-1.5">
@@ -63,7 +63,7 @@ export function StudyPreferencesForm({ initial }: { initial: StudyPreferences })
             type="date"
             value={examDate}
             onChange={(e) => setExamDate(e.target.value)}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
         </label>
         <label className="space-y-1.5">
@@ -71,7 +71,7 @@ export function StudyPreferencesForm({ initial }: { initial: StudyPreferences })
           <select
             value={weekStart}
             onChange={(e) => setWeekStart(e.target.value)}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           >
             <option value="monday">Monday</option>
             <option value="sunday">Sunday</option>

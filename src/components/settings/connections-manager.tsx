@@ -66,7 +66,7 @@ export function ConnectionsManager() {
             return (
               <div
                 key={p.id}
-                className="flex items-center justify-between rounded-xl border border-border/60 bg-card/50 p-4"
+                className="flex items-center justify-between rounded-xl border border-border/60 bg-card p-4"
               >
                 <span className="font-medium">{p.label}</span>
                 {isLinked ? (

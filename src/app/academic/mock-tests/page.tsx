@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
   BrainCircuit,
@@ -296,7 +295,7 @@ export default function MockTestsPage() {
           </div>
         </section>
 
-        <div className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-border/50 bg-background/80 py-4 backdrop-blur">
+        <div className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-border/50 bg-background py-4">
           <p className="text-sm text-muted-foreground">
             {activeSubject
               ? `Ready: ${count}-question test on ${activeSubject.name}.`
@@ -341,23 +340,16 @@ export default function MockTestsPage() {
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-            <motion.div
+            <div
               className="h-full rounded-full bg-primary"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ type: "spring", stiffness: 120, damping: 20 }}
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
+          <>
+            <div
               key={q.id}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.25 }}
             >
               <PremiumCard className="space-y-5">
                 <h2 className="text-xl font-semibold leading-snug">{q.question}</h2>
@@ -395,11 +387,9 @@ export default function MockTestsPage() {
                 </div>
 
                 {/* Feature 2 — one tap, the highest-value signal in the app. */}
-                <AnimatePresence>
+                <>
                   {chosen != null && !revealed && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
+                    <div
                       className="space-y-2 rounded-xl border border-border/60 bg-secondary/30 p-4"
                     >
                       <p className="text-sm font-medium">How sure are you?</p>
@@ -428,26 +418,24 @@ export default function MockTestsPage() {
                       <p className="text-xs text-muted-foreground">
                         Being honest here is what lets GIAx find what you&apos;re <em>confidently wrong</em> about.
                       </p>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                </>
 
-                <AnimatePresence>
+                <>
                   {revealed && q.explanation && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
+                    <div
                       className="overflow-hidden"
                     >
                       <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm leading-relaxed">
                         <strong className="text-primary">Explanation:</strong> {q.explanation}
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                </>
               </PremiumCard>
-            </motion.div>
-          </AnimatePresence>
+            </div>
+          </>
         </div>
 
         <div className="mt-6 flex shrink-0 items-center justify-end gap-3 border-t border-border/50 pt-4">
@@ -482,14 +470,11 @@ export default function MockTestsPage() {
   return (
     <div className="animate-in-slide mx-auto h-full max-w-3xl space-y-6 overflow-y-auto p-6">
       <PremiumCard gradient className="flex flex-col items-center gap-3 py-10 text-center">
-        <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 160, damping: 12 }}
+        <div
           className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10"
         >
           <Trophy className="h-10 w-10 text-amber-500" />
-        </motion.div>
+        </div>
         <p className="text-sm font-medium text-muted-foreground">
           {activeSubject?.name} · {questions.length} questions
         </p>

@@ -35,7 +35,7 @@ export function AppearanceControls() {
           <CardDescription>Choose light, dark, or match your system.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="inline-flex rounded-xl border border-border/70 bg-background/50 p-1">
+          <div className="inline-flex rounded-xl border border-border/70 bg-background p-1">
             {THEMES.map((t) => {
               const Icon = t.icon;
               const active = theme === t.value;

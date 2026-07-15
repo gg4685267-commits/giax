@@ -119,7 +119,7 @@ export default function AcademicDashboard() {
               <Link
                 key={i}
                 href={task.href}
-                className="group flex items-center gap-3 rounded-lg border border-border/50 bg-background/50 p-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="group flex items-center gap-3 rounded-lg border border-border/50 bg-background p-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <div className="h-5 w-5 flex-shrink-0 rounded-full border-2 border-primary/50" />
                 <span className="flex-1 font-medium">{task.label}</span>

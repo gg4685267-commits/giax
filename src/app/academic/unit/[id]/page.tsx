@@ -43,7 +43,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
               <div className="space-y-3 mt-2">
                 {chapter.topics.map((topic) => (
                   <Link href={`/academic/topic/${topic.id}`} key={topic.id} className="block group">
-                    <div className="flex items-center justify-between p-4 rounded-lg bg-background/30 hover:bg-secondary/50 border border-transparent hover:border-border transition-all">
+                    <div className="flex items-center justify-between p-4 rounded-lg bg-background hover:bg-secondary/50 border border-transparent hover:border-border transition-all">
                       <div>
                         <span className="font-medium text-lg group-hover:text-primary transition-colors block">{topic.title}</span>
                         <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">

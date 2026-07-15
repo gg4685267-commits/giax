@@ -78,7 +78,7 @@ export function OAuthButtons({ next = "/academic" }: { next?: string }) {
           onClick={() => signIn(p.id)}
           disabled={loading !== null}
           aria-label={p.label}
-          className="group flex w-full items-center justify-center gap-3 rounded-xl border border-border/70 bg-background/60 px-4 py-3 text-sm font-medium text-foreground transition-all hover:border-primary/50 hover:bg-background hover:shadow-[0_0_0_3px_color-mix(in_oklch,var(--primary)_18%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 active:scale-[0.99]"
+          className="group flex w-full items-center justify-center gap-3 rounded-xl border border-border/70 bg-background px-4 py-3 text-sm font-medium text-foreground transition-all hover:border-primary/50 hover:bg-background hover:shadow-[0_0_0_3px_color-mix(in_oklch,var(--primary)_18%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 active:scale-[0.99]"
         >
           <span className="grid h-5 w-5 place-items-center">{p.mark}</span>
           <span>{loading === p.id ? "Redirecting…" : p.label}</span>

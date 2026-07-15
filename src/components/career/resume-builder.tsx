@@ -61,7 +61,7 @@ export function ResumeBuilder() {
           <PremiumCard className="space-y-4 border-primary/20">
             <h2 className="text-xl font-bold flex items-center gap-2"><Briefcase className="w-5 h-5 text-blue-500" /> Target Job Description</h2>
             <textarea 
-              className="w-full h-32 bg-background/50 border border-border/50 rounded-lg p-3 text-sm focus:ring-primary focus:border-primary"
+              className="w-full h-32 bg-background border border-border/50 rounded-lg p-3 text-sm focus:ring-primary focus:border-primary"
               placeholder="Paste the job description here..."
               value={jobDesc}
               onChange={e => setJobDesc(e.target.value)}

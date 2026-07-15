@@ -53,7 +53,7 @@ export function AuthShell({
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           <p className="mt-2 text-muted-foreground">{subtitle}</p>
 
-          <div className="mt-8 rounded-2xl border border-border/60 bg-card/60 p-6 shadow-xl backdrop-blur-md">
+          <div className="mt-8 rounded-2xl border border-border/60 bg-card p-6 shadow-xl">
             {children}
           </div>
 
@@ -63,7 +63,7 @@ export function AuthShell({
         {/* Right: preview / featured content */}
         <aside className="hidden lg:block">
           <div className="mb-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/50 px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Your personal academic &amp; tech vault
             </span>
           </div>
@@ -71,7 +71,7 @@ export function AuthShell({
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="group flex items-start gap-4 rounded-2xl border border-border/50 bg-card/40 p-5 backdrop-blur-md transition-all hover:border-primary/40 hover:bg-card/60"
+                className="group flex items-start gap-4 rounded-2xl border border-border/50 bg-card p-5 transition-all hover:border-primary/40 hover:bg-card"
               >
                 <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                   <f.icon className="h-5 w-5" />

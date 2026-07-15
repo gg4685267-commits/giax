@@ -3,19 +3,18 @@ import { cn } from '@/lib/utils';
 
 interface PremiumCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
+  /** @deprecated Retained for call-site compatibility; the minimal design has no gradients. */
   gradient?: boolean;
 }
 
-export function PremiumCard({ children, className, gradient = false, ...props }: PremiumCardProps) {
+/**
+ * The app's base surface. Deliberately flat: a hairline border, a solid card
+ * background, no blur, no gradient, no hover lift. Depth comes from spacing and
+ * typographic hierarchy, not from effects.
+ */
+export function PremiumCard({ children, className, gradient: _gradient, ...props }: PremiumCardProps) {
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-2xl p-6 glass-card",
-        gradient && "before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-br before:from-primary/5 before:to-transparent",
-        className
-      )}
-      {...props}
-    >
+    <div className={cn("rounded-lg border border-border bg-card p-6", className)} {...props}>
       {children}
     </div>
   );

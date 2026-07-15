@@ -54,7 +54,7 @@ export function RegionForm({ initial }: { initial: StudyPreferences }) {
           <select
             value={locale}
             onChange={(e) => setLocale(e.target.value)}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           >
             {LANGUAGES.map(([code, label]) => (
               <option key={code} value={code}>{label}</option>
@@ -66,7 +66,7 @@ export function RegionForm({ initial }: { initial: StudyPreferences }) {
           <select
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           >
             {TIMEZONES.map((tz) => (
               <option key={tz} value={tz}>{tz}</option>
@@ -78,7 +78,7 @@ export function RegionForm({ initial }: { initial: StudyPreferences }) {
           <select
             value={dateFormat}
             onChange={(e) => setDateFormat(e.target.value)}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           >
             {DATE_FORMATS.map((f) => (
               <option key={f} value={f}>{f}</option>

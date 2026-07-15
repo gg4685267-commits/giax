@@ -113,7 +113,7 @@ export default function KnowledgeConsolePage() {
           { label: "Topics mastered", value: kpis.mastered, icon: GraduationCap },
           { label: "Need revision", value: kpis.needsRevision, icon: ShieldAlert },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border/60 bg-card/40 p-4">
+          <div key={k.label} className="rounded-xl border border-border/60 bg-card p-4">
             <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               <k.icon className="h-3.5 w-3.5" /> {k.label}
             </div>
@@ -137,7 +137,7 @@ export default function KnowledgeConsolePage() {
             >
               <Link href={`/academic/subject/${s.id}`}>
                 <div
-                  className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card/50 p-4 transition-all hover:-translate-y-0.5 hover:border-border hover:bg-card/70"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-border hover:bg-card"
                   style={{ borderLeft: `2px solid ${s.accent}` }}
                 >
                   <div className="flex items-start justify-between gap-2">

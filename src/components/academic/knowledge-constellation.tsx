@@ -162,7 +162,7 @@ export function KnowledgeConstellation({ masteryById = {}, radius = 150 }: Props
         })}
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-background/60 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-background px-3 py-1 text-[11px] font-medium text-muted-foreground">
         Drag to orbit · click an orb to open the subject
       </div>
     </div>

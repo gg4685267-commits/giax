@@ -41,7 +41,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               A critical error occurred in this module. Our automated systems have logged the issue.
             </p>
           </div>
-          <div className="text-sm bg-background/50 p-4 rounded-md border text-left font-mono text-red-400 max-w-xl w-full overflow-x-auto">
+          <div className="text-sm bg-background p-4 rounded-md border text-left font-mono text-red-400 max-w-xl w-full overflow-x-auto">
             {this.state.error?.message || "Unknown error"}
           </div>
           <div className="flex gap-4">

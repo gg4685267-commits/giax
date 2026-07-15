@@ -82,7 +82,7 @@ export default function ResumePage() {
             <h2 className="text-xl font-semibold">1. Your Resume Content</h2>
             <Textarea 
               placeholder="Paste your markdown or plain text resume here..."
-              className="min-h-[300px] resize-y bg-background/50"
+              className="min-h-[300px] resize-y bg-background"
               value={content}
               onChange={handleContentChange}
             />
@@ -92,7 +92,7 @@ export default function ResumePage() {
             <h2 className="text-xl font-semibold">2. Target Job Description</h2>
             <Textarea 
               placeholder="Paste the job description you are targeting..."
-              className="min-h-[150px] resize-y bg-background/50"
+              className="min-h-[150px] resize-y bg-background"
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
             />
@@ -116,7 +116,7 @@ export default function ResumePage() {
             
             {result ? (
               <div className="space-y-6 animate-in-fade">
-                <div className="flex flex-col items-center justify-center p-6 bg-background/40 rounded-xl border border-border/50">
+                <div className="flex flex-col items-center justify-center p-6 bg-background rounded-xl border border-border/50">
                   <div className="text-6xl font-bold text-primary mb-2">{result.score}</div>
                   <div className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">Match Score</div>
                 </div>

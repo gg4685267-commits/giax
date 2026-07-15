@@ -64,7 +64,7 @@ export function StudyTimer() {
           <select
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           >
             {subjectCatalog.map((s) => (
               <option key={s.id} value={s.id}>
@@ -79,12 +79,12 @@ export function StudyTimer() {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g. Binary search trees"
-            className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
         </label>
       </div>
 
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/50 bg-background/40 py-8">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/50 bg-background py-8">
         <div className="font-mono text-6xl font-bold tabular-nums tracking-tight">{fmt(seconds)}</div>
         <div className="flex items-center gap-3">
           {!running ? (
@@ -121,7 +121,7 @@ export function StudyTimer() {
           max={600}
           value={quickMinutes}
           onChange={(e) => setQuickMinutes(Number(e.target.value))}
-          className="w-20 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-sm outline-none focus:border-primary"
+          className="w-20 rounded-lg border border-border/70 bg-background px-3 py-2 text-sm outline-none focus:border-primary"
         />
         <span className="text-sm text-muted-foreground">min</span>
         <button

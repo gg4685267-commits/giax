@@ -47,7 +47,7 @@ export function AdaptivePlanner({ missions }: { missions: StudyMission[] }) {
 
           <div className="space-y-3">
             {todayMission.topics.map((topic) => (
-              <div key={topic.id} className="flex items-center justify-between p-4 bg-background/50 rounded-lg border border-border/50 hover:border-primary/50 transition-colors">
+              <div key={topic.id} className="flex items-center justify-between p-4 bg-background rounded-lg border border-border/50 hover:border-primary/50 transition-colors">
                 <div className="flex items-center gap-4">
                   <div className="p-2 bg-secondary rounded text-muted-foreground">
                     <BookOpen className="w-5 h-5" />

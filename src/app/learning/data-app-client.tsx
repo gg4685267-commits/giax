@@ -89,7 +89,7 @@ export default function DataAppClient() {
             </div>
             <div className="overflow-auto flex-1">
               <table className="w-full text-sm text-left">
-                <thead className="sticky top-0 bg-muted/90 backdrop-blur z-10 text-muted-foreground uppercase text-xs font-semibold">
+                <thead className="sticky top-0 bg-muted/90 z-10 text-muted-foreground uppercase text-xs font-semibold">
                   <tr>
                     <th className="px-4 py-3">ID</th>
                     <th className="px-4 py-3">Course</th>

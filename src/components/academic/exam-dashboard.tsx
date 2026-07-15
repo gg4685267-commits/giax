@@ -66,11 +66,11 @@ export function ExamDashboard({ missions, mockExamQuestions }: { missions: Study
                Enter your expected internal marks and target SGPA. The engine will calculate exactly how many marks you need in each End-Sem exam to hit your goal.
              </p>
              <div className="w-full max-w-md space-y-4">
-                <div className="flex justify-between items-center p-4 bg-background/50 rounded border">
+                <div className="flex justify-between items-center p-4 bg-background rounded border">
                   <span>Data Structures (CS301)</span>
                   <span className="font-mono font-bold text-red-400">Target: 45 / 70</span>
                 </div>
-                <div className="flex justify-between items-center p-4 bg-background/50 rounded border">
+                <div className="flex justify-between items-center p-4 bg-background rounded border">
                   <span>Operating Systems (CS402)</span>
                   <span className="font-mono font-bold text-red-400">Target: 52 / 70</span>
                 </div>

@@ -24,7 +24,7 @@ export function MobileNav() {
       </Button>
 
       {isOpen && (
-        <div className="fixed inset-0 top-16 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-border animate-in-slide">
+        <div className="fixed inset-0 top-16 z-50 bg-background supports-[backdrop-filter]:bg-background border-t border-border animate-in-slide">
           <nav className="flex flex-col p-6 gap-2">
             {navItems.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);

@@ -57,7 +57,7 @@ export function GoalsManager({ initialGoals }: { initialGoals: Goal[] }) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Finish DSA Unit 3"
-            className="rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
           <input
             type="number"
@@ -65,13 +65,13 @@ export function GoalsManager({ initialGoals }: { initialGoals: Goal[] }) {
             value={minutes}
             onChange={(e) => setMinutes(Number(e.target.value))}
             title="Target minutes"
-            className="rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
           <input
             type="date"
             value={due}
             onChange={(e) => setDue(e.target.value)}
-            className="rounded-lg border border-border/70 bg-background/60 px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
           />
           <button
             onClick={create}
@@ -92,7 +92,7 @@ export function GoalsManager({ initialGoals }: { initialGoals: Goal[] }) {
           {initialGoals.map((g) => (
             <div
               key={g.id}
-              className="flex items-center gap-3 rounded-xl border border-border/60 bg-card/50 p-4"
+              className="flex items-center gap-3 rounded-xl border border-border/60 bg-card p-4"
             >
               <button
                 onClick={() => toggle(g.id, !g.completed)}

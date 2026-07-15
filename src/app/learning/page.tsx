@@ -104,7 +104,7 @@ export default function LearningPage() {
             <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
             <Input 
               placeholder="Search notes..." 
-              className="pl-9 bg-background/50"
+              className="pl-9 bg-background"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

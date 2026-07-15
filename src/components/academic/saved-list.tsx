@@ -44,7 +44,7 @@ export function SavedList({ items }: { items: SavedItem[] }) {
   return (
     <div className="space-y-2" aria-busy={pending}>
       {items.map((it) => (
-        <div key={it.id} className="flex items-center gap-3 rounded-xl border border-border/60 bg-card/50 p-4">
+        <div key={it.id} className="flex items-center gap-3 rounded-xl border border-border/60 bg-card p-4">
           <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
             {KIND_LABEL[it.kind] ?? it.kind}
           </span>

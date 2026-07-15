@@ -100,7 +100,7 @@ function WheelItem({
         />
         {/* frosted glass body */}
         <span
-          className="absolute inset-0 rounded-[1.4rem] border border-white/15 backdrop-blur-xl"
+          className="absolute inset-0 rounded-[1.4rem] border border-white/15"
           style={{
             background: `radial-gradient(120% 120% at 30% 20%, ${feature.color}33, rgba(255,255,255,0.05) 60%, rgba(0,0,0,0.25))`,
             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 12px 30px -12px rgba(0,0,0,0.6)",
@@ -220,7 +220,7 @@ export function AICommandWheel() {
             whileTap={{ scale: 0.92 }}
           >
             <Command className="h-6 w-6" />
-            <span className="pointer-events-none absolute bottom-full mb-2 whitespace-nowrap rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-white opacity-0 backdrop-blur transition-opacity duration-200 group-hover:opacity-100">
+            <span className="pointer-events-none absolute bottom-full mb-2 whitespace-nowrap rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               AI Command Wheel
             </span>
           </motion.button>
@@ -240,13 +240,13 @@ export function AICommandWheel() {
             <button
               aria-label="Close"
               onClick={() => setOpen(false)}
-              className="absolute inset-0 cursor-default backdrop-blur-2xl"
+              className="absolute inset-0 cursor-default"
               style={{ background: "radial-gradient(60% 60% at 50% 45%, rgba(30,27,75,0.55), rgba(2,6,23,0.85))" }}
             />
 
             {/* search */}
             <motion.div
-              className="relative mb-2 flex w-[min(90vw,420px)] items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-xl"
+              className="relative mb-2 flex w-[min(90vw,420px)] items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5"
               initial={{ y: -16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -16, opacity: 0 }}
@@ -284,7 +284,7 @@ export function AICommandWheel() {
               />
 
               {/* center hub */}
-              <div className="absolute left-1/2 top-1/2 flex h-40 w-40 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-white/10 bg-white/5 p-4 text-center backdrop-blur-xl">
+              <div className="absolute left-1/2 top-1/2 flex h-40 w-40 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-white/10 bg-white/5 p-4 text-center">
                 <AnimatePresence mode="wait">
                   {hoveredFeature ? (
                     <motion.div

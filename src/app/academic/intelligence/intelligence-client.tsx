@@ -116,13 +116,13 @@ export function IntelligenceClient() {
             </div>
           </div>
           <div className="grid w-full grid-cols-2 gap-3 pt-2">
-            <div className="rounded-xl bg-background/40 p-3">
+            <div className="rounded-xl bg-background p-3">
               <div className="text-2xl font-bold tabular-nums text-emerald-500">
                 {Math.round(result.passProbability * 100)}%
               </div>
               <div className="text-xs text-muted-foreground">Pass probability</div>
             </div>
-            <div className="rounded-xl bg-background/40 p-3">
+            <div className="rounded-xl bg-background p-3">
               <div className="text-2xl font-bold tabular-nums">{masteryById && Object.values(masteryById).length}</div>
               <div className="text-xs text-muted-foreground">Subjects tracked</div>
             </div>

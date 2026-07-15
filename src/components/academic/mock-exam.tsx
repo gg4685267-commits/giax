@@ -118,7 +118,7 @@ export function MockExam({ questions }: { questions: QuizQuestion[] }) {
                         <p><strong>Your Answer:</strong> {selectedAnswers[i] || "Not answered"}</p>
                         {!isCorrect && <p className="text-green-500"><strong>Correct Answer:</strong> {qCorrectStr}</p>}
                       </div>
-                      <div className="text-sm bg-background/50 p-3 rounded mt-3 border border-border/50 flex gap-2 items-start">
+                      <div className="text-sm bg-background p-3 rounded mt-3 border border-border/50 flex gap-2 items-start">
                         <AlertCircle className="w-4 h-4 shrink-0 text-blue-400 mt-0.5" />
                         <span className="text-muted-foreground">{q.explanation}</span>
                       </div>

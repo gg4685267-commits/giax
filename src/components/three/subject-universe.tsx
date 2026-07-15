@@ -124,7 +124,7 @@ function Planet({
       </mesh>
       {/* crisp DOM label — subject name */}
       <Html center distanceFactor={15} position={[0, data.size + 0.62, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-        <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-black/60 px-2.5 py-[3px] text-[11px] font-semibold tracking-tight text-white/95 shadow-lg backdrop-blur-sm">
+        <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-black/60 px-2.5 py-[3px] text-[11px] font-semibold tracking-tight text-white/95 shadow-lg">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: data.color }} />
           {data.name}
         </div>
@@ -274,14 +274,14 @@ export default function SubjectUniverse({
       <div className="pointer-events-none absolute inset-0" style={{ boxShadow: "inset 0 0 140px 40px rgba(0,0,0,0.55)" }} />
 
       {/* HUD */}
-      <div className="pointer-events-none absolute left-4 top-4 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-white backdrop-blur">
+      <div className="pointer-events-none absolute left-4 top-4 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-white">
         <div className="text-[10px] uppercase tracking-wider text-white/50">Galaxy status</div>
         <div className="text-sm font-bold tabular-nums">{planets.length} subjects · {avgMastery}% avg mastery</div>
       </div>
 
       {/* hovered chip */}
       {hovered && !selected && (
-        <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-white/10 bg-black/50 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur">
+        <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-white/10 bg-black/50 px-4 py-1.5 text-sm font-semibold text-white">
           {hovered.name} · {hovered.mastery}% mastered
         </div>
       )}
@@ -304,7 +304,7 @@ export default function SubjectUniverse({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 28 }}
               transition={{ type: "spring", stiffness: 260, damping: 26 }}
-              className="absolute right-4 top-4 max-h-[92%] w-[19.5rem] max-w-[88%] overflow-y-auto rounded-2xl border border-white/10 bg-[#0a0a14]/80 p-5 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
+              className="absolute right-4 top-4 max-h-[92%] w-[19.5rem] max-w-[88%] overflow-y-auto rounded-2xl border border-white/10 bg-[#0a0a14]/80 p-5 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
               style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px ${selected.color}22, 0 30px 80px -20px rgba(0,0,0,0.8)` }}
             >
               <button onClick={close} aria-label="Close" className="absolute right-3 top-3 text-white/50 hover:text-white">
@@ -371,7 +371,7 @@ export default function SubjectUniverse({
         })()}
       </AnimatePresence>
 
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-3 py-1 text-[11px] font-medium text-white/70 backdrop-blur">
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-3 py-1 text-[11px] font-medium text-white/70">
         {selected ? "Click empty space or ✕ to return · drag to orbit" : "Hover · click to fly in · double-click to enter · scroll to zoom"}
       </div>
     </div>

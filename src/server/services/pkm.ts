@@ -1,0 +1,368 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { MISCONCEPTIONS, misconceptionFor } from "@/lib/academic/data/misconceptions";
+
+/**
+ * Personal Knowledge Model — MVP slice (Features 1, 2, 7).
+ *
+ *  1. Misconception Engine   — a wrong answer is not a boolean; it is tagged
+ *                              with WHICH wrong mental model produced it.
+ *  2. Confidence Calibration — every answer carries a confidence (0..3), so we
+ *                              can find the most dangerous state: confidently wrong.
+ *  7. Study Autopsy          — after an attempt: marks lost -> misconception ->
+ *                              concrete repair hint.
+ *
+ * `concept_id` == the existing question `topicId`. RLS guarantees a user only
+ * ever touches their own rows; this module additionally derives identity from
+ * the session and never trusts a client-supplied user id.
+ */
+
+/** confidence (0..3) -> subjective probability of being right (4-option MCQ). */
+const CONF_P = [0.25, 0.45, 0.7, 0.9] as const;
+
+export type Quadrant = "confidently_wrong" | "unsure_wrong" | "unsure_right" | "confident_right";
+
+export function quadrantOf(correct: boolean, confidence: number): Quadrant {
+  if (correct) return confidence >= 2 ? "confident_right" : "unsure_right";
+  return confidence >= 2 ? "confidently_wrong" : "unsure_wrong";
+}
+
+export interface ResponseInput {
+  questionId: string;
+  conceptId: string;
+  chosenIndex: number | null;
+  correct: boolean;
+  confidence: number; // 0..3
+  latencyMs?: number;
+}
+
+export interface AutopsyFinding {
+  misconceptionId: string | null;
+  label: string;
+  explanation: string;
+  repairHint: string;
+  conceptId: string;
+  marksLost: number;
+  confidentlyWrong: boolean;
+}
+
+export interface AutopsyResult {
+  paperId: string;
+  score: number;
+  total: number;
+  findings: AutopsyFinding[];
+  quadrants: Record<Quadrant, number>;
+  brier: number | null;
+}
+
+async function requireUser() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return { supabase, user };
+}
+
+const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+const DAY_MS = 86_400_000;
+
+/**
+ * Record a whole attempt: resolves misconceptions from the tagged distractors,
+ * writes the atomic responses, updates the PKM vector, and returns the autopsy.
+ */
+export async function recordAttempt(
+  subjectId: string,
+  items: ResponseInput[],
+): Promise<AutopsyResult | null> {
+  const { supabase, user } = await requireUser();
+  if (!user || items.length === 0) return null;
+
+  const paperId = crypto.randomUUID();
+
+  // ---- 1+2. resolve the misconception behind each WRONG answer, then insert
+  // the atomic response events. The catalogue is TS corpus data, so this is a
+  // pure lookup — no round-trip.
+  const rows = items.map((i) => ({
+    user_id: user.id,
+    question_id: i.questionId,
+    concept_id: i.conceptId,
+    subject_id: subjectId,
+    chosen_index: i.chosenIndex,
+    correct: i.correct,
+    confidence: i.confidence,
+    misconception_id:
+      i.correct || i.chosenIndex === null
+        ? null
+        : misconceptionFor(i.questionId, i.chosenIndex)?.id ?? null,
+    latency_ms: i.latencyMs ?? null,
+    paper_id: paperId,
+  }));
+  const { error: insErr } = await supabase.from("responses").insert(rows);
+  if (insErr) return null;
+
+  // ---- 3. update the PKM vector (concept_state) ----------------------------
+  const conceptIds = [...new Set(items.map((i) => i.conceptId))];
+  const { data: existing } = await supabase
+    .from("concept_state")
+    .select("concept_id, mastery, stability, reps, lapses, brier_sum, brier_n, last_seen_at")
+    .in("concept_id", conceptIds);
+
+  const stateByConcept = new Map((existing ?? []).map((s) => [s.concept_id, s]));
+  const now = Date.now();
+  const upserts = conceptIds.map((cid) => {
+    const prev = stateByConcept.get(cid);
+    let mastery = prev ? Number(prev.mastery) : 0.3;
+    let stability = prev ? Number(prev.stability) : 1.0;
+    let reps = prev?.reps ?? 0;
+    let lapses = prev?.lapses ?? 0;
+    let brierSum = prev ? Number(prev.brier_sum) : 0;
+    let brierN = prev?.brier_n ?? 0;
+    const lastSeen = prev ? new Date(prev.last_seen_at).getTime() : now;
+
+    for (const it of items.filter((i) => i.conceptId === cid)) {
+      // Elo-ish mastery update, weighted by how sure they were.
+      const expected = mastery;
+      const weight = 0.15 * (1 + (0.5 * it.confidence) / 3);
+      mastery = clamp01(mastery + weight * ((it.correct ? 1 : 0) - expected));
+      // False certainty is punished harder than honest uncertainty.
+      if (!it.correct && it.confidence >= 2) mastery = clamp01(mastery - 0.05);
+
+      // Spacing / decay (FSRS-flavoured).
+      const daysSince = Math.max(0, (now - lastSeen) / DAY_MS);
+      const retention = Math.exp(-daysSince / Math.max(0.1, stability));
+      if (it.correct) {
+        stability = stability * (1 + 0.6 * (1 - retention));
+      } else {
+        stability = Math.max(0.5, stability * 0.4);
+        lapses += 1;
+      }
+
+      // Calibration (Brier): how far the stated confidence was from reality.
+      const p = CONF_P[Math.max(0, Math.min(3, it.confidence))];
+      brierSum += (p - (it.correct ? 1 : 0)) ** 2;
+      brierN += 1;
+      reps += 1;
+    }
+
+    return {
+      user_id: user.id,
+      concept_id: cid,
+      subject_id: subjectId,
+      mastery,
+      stability,
+      reps,
+      lapses,
+      brier_sum: brierSum,
+      brier_n: brierN,
+      last_seen_at: new Date(now).toISOString(),
+      updated_at: new Date(now).toISOString(),
+    };
+  });
+  await supabase.from("concept_state").upsert(upserts, { onConflict: "user_id,concept_id" });
+
+  // ---- 4. bump misconception strength --------------------------------------
+  const hitIds = rows.map((r) => r.misconception_id).filter((v): v is string => Boolean(v));
+  if (hitIds.length) {
+    const counts = new Map<string, number>();
+    hitIds.forEach((id) => counts.set(id, (counts.get(id) ?? 0) + 1));
+    const { data: prevMs } = await supabase
+      .from("misconception_state")
+      .select("misconception_id, hits")
+      .in("misconception_id", [...counts.keys()]);
+    const prevHits = new Map((prevMs ?? []).map((m) => [m.misconception_id, m.hits]));
+    await supabase.from("misconception_state").upsert(
+      [...counts.entries()].map(([id, n]) => ({
+        user_id: user.id,
+        misconception_id: id,
+        hits: (prevHits.get(id) ?? 0) + n,
+        last_hit_at: new Date(now).toISOString(),
+        resolved: false,
+      })),
+      { onConflict: "user_id,misconception_id" },
+    );
+  }
+
+  // ---- 5. build the autopsy -------------------------------------------------
+  const quadrants: Record<Quadrant, number> = {
+    confidently_wrong: 0,
+    unsure_wrong: 0,
+    unsure_right: 0,
+    confident_right: 0,
+  };
+  for (const i of items) quadrants[quadrantOf(i.correct, i.confidence)] += 1;
+
+  const score = items.filter((i) => i.correct).length;
+  const brierVals = items.map((i) => (CONF_P[i.confidence] - (i.correct ? 1 : 0)) ** 2);
+  const brier = brierVals.length ? brierVals.reduce((a, b) => a + b, 0) / brierVals.length : null;
+
+  // group the wrong answers by the misconception that produced them
+  const byMisconception = new Map<string, { count: number; conceptId: string; confident: boolean }>();
+  let untagged = 0;
+  for (const r of rows) {
+    if (r.correct) continue;
+    if (!r.misconception_id) {
+      untagged += 1;
+      continue;
+    }
+    const cur = byMisconception.get(r.misconception_id) ?? {
+      count: 0,
+      conceptId: r.concept_id,
+      confident: false,
+    };
+    cur.count += 1;
+    if (r.confidence >= 2) cur.confident = true;
+    byMisconception.set(r.misconception_id, cur);
+  }
+
+  const findings: AutopsyFinding[] = [];
+  for (const [id, hit] of byMisconception) {
+    const def = MISCONCEPTIONS[id];
+    if (!def) continue;
+    findings.push({
+      misconceptionId: def.id,
+      label: def.label,
+      explanation: def.explanation,
+      repairHint: def.repairHint,
+      conceptId: def.conceptId,
+      marksLost: hit.count,
+      confidentlyWrong: hit.confident,
+    });
+  }
+  if (untagged > 0) {
+    findings.push({
+      misconceptionId: null,
+      label: `${untagged} error${untagged === 1 ? "" : "s"} not yet traced to a named misconception`,
+      explanation: "These distractors aren't tagged yet, so no root cause can be named honestly.",
+      repairHint: "Re-read the explanation for those questions and re-test the topic.",
+      conceptId: "",
+      marksLost: untagged,
+      confidentlyWrong: false,
+    });
+  }
+  // Confidently-wrong first, then by marks lost — the priority order that matters.
+  findings.sort(
+    (a, b) => Number(b.confidentlyWrong) - Number(a.confidentlyWrong) || b.marksLost - a.marksLost,
+  );
+
+  await supabase.from("autopsies").insert({
+    user_id: user.id,
+    paper_id: paperId,
+    subject_id: subjectId,
+    score,
+    total: items.length,
+    findings: JSON.parse(JSON.stringify(findings)),
+  });
+
+  return { paperId, score, total: items.length, findings, quadrants, brier };
+}
+
+/* ------------------------------ read models -------------------------------- */
+
+export interface CalibrationReport {
+  brier: number | null;
+  total: number;
+  quadrants: Record<Quadrant, number>;
+  bins: { confidence: number; stated: number; actual: number; n: number }[];
+}
+
+/** Feature 2: how well does your certainty match reality? */
+export async function getCalibration(windowDays = 90): Promise<CalibrationReport> {
+  const empty: CalibrationReport = {
+    brier: null,
+    total: 0,
+    quadrants: { confidently_wrong: 0, unsure_wrong: 0, unsure_right: 0, confident_right: 0 },
+    bins: [],
+  };
+  const { supabase, user } = await requireUser();
+  if (!user) return empty;
+
+  const since = new Date(Date.now() - windowDays * DAY_MS).toISOString();
+  const { data } = await supabase
+    .from("responses")
+    .select("correct, confidence")
+    .gte("created_at", since)
+    .limit(5000);
+  if (!data || data.length === 0) return empty;
+
+  const quadrants = { ...empty.quadrants };
+  const bins = [0, 1, 2, 3].map((c) => ({ confidence: c, stated: CONF_P[c], actual: 0, n: 0 }));
+  let brierSum = 0;
+
+  for (const r of data) {
+    quadrants[quadrantOf(r.correct, r.confidence)] += 1;
+    const b = bins[Math.max(0, Math.min(3, r.confidence))];
+    b.n += 1;
+    if (r.correct) b.actual += 1;
+    brierSum += (CONF_P[r.confidence] - (r.correct ? 1 : 0)) ** 2;
+  }
+  for (const b of bins) b.actual = b.n ? b.actual / b.n : 0;
+
+  return { brier: brierSum / data.length, total: data.length, quadrants, bins };
+}
+
+export interface MisconceptionRow {
+  id: string;
+  label: string;
+  explanation: string;
+  repairHint: string;
+  conceptId: string;
+  subjectId: string;
+  hits: number;
+  lastHitAt: string;
+}
+
+/** Feature 1: your ranked wrong mental models. */
+export async function getMisconceptions(limit = 25): Promise<MisconceptionRow[]> {
+  const { supabase, user } = await requireUser();
+  if (!user) return [];
+
+  const { data: state } = await supabase
+    .from("misconception_state")
+    .select("misconception_id, hits, last_hit_at")
+    .eq("resolved", false)
+    .order("hits", { ascending: false })
+    .limit(limit);
+  if (!state || state.length === 0) return [];
+
+  // Join per-user state against the TS corpus catalogue.
+  return state
+    .map((s) => {
+      const d = MISCONCEPTIONS[s.misconception_id];
+      if (!d) return null;
+      return {
+        id: d.id,
+        label: d.label,
+        explanation: d.explanation,
+        repairHint: d.repairHint,
+        conceptId: d.conceptId,
+        subjectId: d.subjectId,
+        hits: s.hits,
+        lastHitAt: s.last_hit_at,
+      };
+    })
+    .filter((r): r is MisconceptionRow => r !== null);
+}
+
+/** Mark a misconception as repaired (student-driven, never automatic). */
+export async function resolveMisconception(id: string) {
+  const { supabase, user } = await requireUser();
+  if (!user) return { ok: false as const };
+  await supabase
+    .from("misconception_state")
+    .update({ resolved: true })
+    .eq("user_id", user.id)
+    .eq("misconception_id", id);
+  return { ok: true as const };
+}
+
+/** Weakest concepts by mastery — feeds the "what to fix next" surfaces. */
+export async function getWeakConcepts(limit = 10) {
+  const { supabase, user } = await requireUser();
+  if (!user) return [];
+  const { data } = await supabase
+    .from("concept_state")
+    .select("concept_id, subject_id, mastery, stability, reps, lapses")
+    .order("mastery", { ascending: true })
+    .limit(limit);
+  return data ?? [];
+}

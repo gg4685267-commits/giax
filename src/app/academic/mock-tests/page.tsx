@@ -14,16 +14,32 @@ import {
   Trophy,
   ArrowRight,
   ListChecks,
+  AlertTriangle,
+  Gauge,
+  Lightbulb,
 } from "lucide-react";
 import { PremiumCard } from "@/components/ui/premium-card";
 import { Button } from "@/components/ui/button";
 import { subjectCatalog } from "@/lib/academic/data/catalog";
 import { getMockExamAction, type MockQuestion } from "@/lib/academic/actions";
 import { useAcademicStore } from "@/store/academic-store";
+import { recordAttemptAction } from "@/app/academic/pkm-actions";
+import type { AutopsyResult } from "@/server/services/pkm";
 
 type Phase = "setup" | "loading" | "active" | "result";
 
 const COUNT_OPTIONS = [5, 10, 15, 20];
+
+/**
+ * Confidence is the whole of Feature 2 in one control: it lets us separate
+ * "wrong" from "CONFIDENTLY wrong" — the state that never self-corrects.
+ */
+const CONFIDENCE_LEVELS = [
+  { value: 0, label: "Guess", hint: "No idea" },
+  { value: 1, label: "Unsure", hint: "Leaning" },
+  { value: 2, label: "Fairly sure", hint: "Probably right" },
+  { value: 3, label: "Certain", hint: "Sure of it" },
+];
 
 /** RTU-aligned grade banding for the result screen. */
 function gradeFor(pct: number): { grade: string; tone: string } {
@@ -43,8 +59,13 @@ export default function MockTestsPage() {
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
+  const [confidences, setConfidences] = useState<(number | null)[]>([]);
+  const [latencies, setLatencies] = useState<number[]>([]);
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [autopsy, setAutopsy] = useState<AutopsyResult | null>(null);
+  const [analysing, setAnalysing] = useState(false);
+  const questionStartedAt = useRef<number>(Date.now());
 
   const testableSubjects = useMemo(
     () => subjectCatalog.filter((s) => s.topicCount > 0),
@@ -71,8 +92,12 @@ export default function MockTestsPage() {
       }
       setQuestions(qs);
       setAnswers(new Array(qs.length).fill(null));
+      setConfidences(new Array(qs.length).fill(null));
+      setLatencies(new Array(qs.length).fill(0));
+      setAutopsy(null);
       setCurrent(0);
       setRevealed(false);
+      questionStartedAt.current = Date.now();
       setPhase("active");
     } catch {
       setError("Something went wrong generating your test. Please try again.");
@@ -98,6 +123,25 @@ export default function MockTestsPage() {
     });
   };
 
+  const setConfidence = (value: number) => {
+    if (revealed) return;
+    setConfidences((prev) => {
+      const next = [...prev];
+      next[current] = value;
+      return next;
+    });
+  };
+
+  /** Capture thinking time the moment the answer is locked in. */
+  const check = () => {
+    setLatencies((prev) => {
+      const next = [...prev];
+      next[current] = Date.now() - questionStartedAt.current;
+      return next;
+    });
+    setRevealed(true);
+  };
+
   const next = () => {
     if (current + 1 >= questions.length) {
       setPhase("result");
@@ -105,12 +149,16 @@ export default function MockTestsPage() {
     }
     setCurrent((c) => c + 1);
     setRevealed(false);
+    questionStartedAt.current = Date.now();
   };
 
   const reset = () => {
     setPhase("setup");
     setQuestions([]);
     setAnswers([]);
+    setConfidences([]);
+    setLatencies([]);
+    setAutopsy(null);
     setCurrent(0);
     setRevealed(false);
   };
@@ -134,6 +182,31 @@ export default function MockTestsPage() {
     });
     recordQuiz({ subjectId, correct: score, total: questions.length, perTopic });
   }, [phase, questions, answers, score, subjectId, recordQuiz]);
+
+  // Feed the Personal Knowledge Model: every answer + how sure you were.
+  // This is what turns a score into a diagnosis (Features 1, 2 and 7).
+  const pkmSentKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (phase !== "result" || !questions.length || !subjectId) return;
+    const key = `${subjectId}:${questions.map((q) => q.id).join("|")}`;
+    if (pkmSentKey.current === key) return;
+    pkmSentKey.current = key;
+
+    const items = questions.map((q, i) => ({
+      questionId: q.id,
+      conceptId: q.topicId || `${subjectId}-general`,
+      chosenIndex: answers[i],
+      correct: answers[i] === q.answerIndex,
+      confidence: confidences[i] ?? 1,
+      latencyMs: latencies[i] || undefined,
+    }));
+
+    setAnalysing(true);
+    recordAttemptAction({ subjectId, items })
+      .then(setAutopsy)
+      .catch(() => setAutopsy(null)) // signed out / offline: the score screen still works
+      .finally(() => setAnalysing(false));
+  }, [phase, questions, answers, confidences, latencies, subjectId]);
 
   /* ---------------------------- setup ---------------------------- */
   if (phase === "setup" || phase === "loading") {
@@ -321,6 +394,44 @@ export default function MockTestsPage() {
                   })}
                 </div>
 
+                {/* Feature 2 — one tap, the highest-value signal in the app. */}
+                <AnimatePresence>
+                  {chosen != null && !revealed && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-2 rounded-xl border border-border/60 bg-secondary/30 p-4"
+                    >
+                      <p className="text-sm font-medium">How sure are you?</p>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {CONFIDENCE_LEVELS.map((lvl) => {
+                          const active = confidences[current] === lvl.value;
+                          return (
+                            <button
+                              key={lvl.value}
+                              onClick={() => setConfidence(lvl.value)}
+                              aria-pressed={active}
+                              className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                active
+                                  ? "border-primary bg-primary text-primary-foreground"
+                                  : "border-border/60 hover:border-primary/40"
+                              }`}
+                            >
+                              <span className="block">{lvl.label}</span>
+                              <span className={`block text-[10px] ${active ? "opacity-80" : "text-muted-foreground"}`}>
+                                {lvl.hint}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Being honest here is what lets GIAx find what you&apos;re <em>confidently wrong</em> about.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 <AnimatePresence>
                   {revealed && q.explanation && (
                     <motion.div
@@ -341,9 +452,18 @@ export default function MockTestsPage() {
 
         <div className="mt-6 flex shrink-0 items-center justify-end gap-3 border-t border-border/50 pt-4">
           {!revealed ? (
-            <Button disabled={chosen == null} onClick={() => setRevealed(true)} className="gap-2">
-              Check Answer
-            </Button>
+            <>
+              {chosen != null && confidences[current] == null && (
+                <span className="text-sm text-muted-foreground">Pick how sure you are →</span>
+              )}
+              <Button
+                disabled={chosen == null || confidences[current] == null}
+                onClick={check}
+                className="gap-2"
+              >
+                Check Answer
+              </Button>
+            </>
           ) : (
             <Button onClick={next} className="gap-2">
               {current + 1 >= questions.length ? "See Results" : "Next Question"}
@@ -387,6 +507,85 @@ export default function MockTestsPage() {
           </Button>
         </div>
       </PremiumCard>
+
+      {/* ---- Study Autopsy (Feature 7) + Calibration (Feature 2) ---- */}
+      {analysing && (
+        <PremiumCard className="flex items-center gap-3 py-6">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          <span className="text-sm text-muted-foreground">Running your study autopsy…</span>
+        </PremiumCard>
+      )}
+
+      {autopsy && (
+        <>
+          <PremiumCard className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <Gauge className="h-5 w-5" /> Calibration
+              </h2>
+              {autopsy.brier != null && (
+                <span className="text-sm text-muted-foreground">
+                  Brier <strong className="tabular-nums text-foreground">{autopsy.brier.toFixed(2)}</strong>
+                  <span className="ml-1 text-xs">(lower is better)</span>
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { k: "confidently_wrong" as const, label: "Confidently wrong", tone: "border-red-500/40 bg-red-500/10 text-red-500", note: "Fix first" },
+                { k: "unsure_right" as const, label: "Unsure but right", tone: "border-amber-500/40 bg-amber-500/10 text-amber-500", note: "Fragile" },
+                { k: "unsure_wrong" as const, label: "Unsure and wrong", tone: "border-sky-500/40 bg-sky-500/10 text-sky-500", note: "Known gap" },
+                { k: "confident_right" as const, label: "Confidently right", tone: "border-emerald-500/40 bg-emerald-500/10 text-emerald-500", note: "Solid" },
+              ].map((q) => (
+                <div key={q.k} className={`rounded-xl border p-4 ${q.tone}`}>
+                  <div className="text-3xl font-bold tabular-nums">{autopsy.quadrants[q.k]}</div>
+                  <div className="mt-1 text-xs font-medium">{q.label}</div>
+                  <div className="text-[10px] opacity-80">{q.note}</div>
+                </div>
+              ))}
+            </div>
+            {autopsy.quadrants.confidently_wrong > 0 && (
+              <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/5 p-3 text-sm">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                <p>
+                  You were <strong>certain but wrong</strong> on {autopsy.quadrants.confidently_wrong}{" "}
+                  question{autopsy.quadrants.confidently_wrong === 1 ? "" : "s"}. This is the most dangerous
+                  state — you won&apos;t revise what you believe you already know.
+                </p>
+              </div>
+            )}
+          </PremiumCard>
+
+          {autopsy.findings.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <Lightbulb className="h-5 w-5" /> Study Autopsy — why you lost marks
+              </h2>
+              {autopsy.findings.map((f, i) => (
+                <PremiumCard key={f.misconceptionId ?? `untagged-${i}`} className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {f.confidentlyWrong && (
+                      <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-semibold text-red-500">
+                        Confidently wrong
+                      </span>
+                    )}
+                    <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                      −{f.marksLost} mark{f.marksLost === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <p className="font-semibold">{f.label}</p>
+                  <p className="text-sm text-muted-foreground">{f.explanation}</p>
+                  {f.misconceptionId && (
+                    <p className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+                      <strong className="text-primary">Fix:</strong> {f.repairHint}
+                    </p>
+                  )}
+                </PremiumCard>
+              ))}
+            </section>
+          )}
+        </>
+      )}
 
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-semibold">

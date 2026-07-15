@@ -222,6 +222,150 @@ export type Database = {
         }
         Relationships: []
       }
+      responses: {
+        Row: {
+          id: string
+          user_id: string
+          question_id: string
+          concept_id: string
+          subject_id: string
+          chosen_index: number | null
+          correct: boolean
+          confidence: number
+          misconception_id: string | null
+          latency_ms: number | null
+          paper_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          question_id: string
+          concept_id: string
+          subject_id: string
+          chosen_index?: number | null
+          correct: boolean
+          confidence?: number
+          misconception_id?: string | null
+          latency_ms?: number | null
+          paper_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          question_id?: string
+          concept_id?: string
+          subject_id?: string
+          chosen_index?: number | null
+          correct?: boolean
+          confidence?: number
+          misconception_id?: string | null
+          latency_ms?: number | null
+          paper_id?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      concept_state: {
+        Row: {
+          user_id: string
+          concept_id: string
+          subject_id: string
+          mastery: number
+          stability: number
+          reps: number
+          lapses: number
+          brier_sum: number
+          brier_n: number
+          last_seen_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          concept_id: string
+          subject_id: string
+          mastery?: number
+          stability?: number
+          reps?: number
+          lapses?: number
+          brier_sum?: number
+          brier_n?: number
+          last_seen_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          concept_id?: string
+          subject_id?: string
+          mastery?: number
+          stability?: number
+          reps?: number
+          lapses?: number
+          brier_sum?: number
+          brier_n?: number
+          last_seen_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      misconception_state: {
+        Row: {
+          user_id: string
+          misconception_id: string
+          hits: number
+          last_hit_at: string
+          resolved: boolean
+        }
+        Insert: {
+          user_id: string
+          misconception_id: string
+          hits?: number
+          last_hit_at?: string
+          resolved?: boolean
+        }
+        Update: {
+          user_id?: string
+          misconception_id?: string
+          hits?: number
+          last_hit_at?: string
+          resolved?: boolean
+        }
+        Relationships: []
+      }
+      autopsies: {
+        Row: {
+          id: string
+          user_id: string
+          paper_id: string
+          subject_id: string
+          score: number
+          total: number
+          findings: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          paper_id: string
+          subject_id: string
+          score?: number
+          total?: number
+          findings?: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          paper_id?: string
+          subject_id?: string
+          score?: number
+          total?: number
+          findings?: Json
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {

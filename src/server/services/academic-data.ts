@@ -257,6 +257,41 @@ export async function getStudyPreferences(): Promise<StudyPreferences | null> {
   };
 }
 
+// A `type` (not `interface`) so it carries an implicit index signature and is
+// assignable to the jsonb column's `Json` type.
+export type TelemetryFlags = {
+  timing: boolean;
+  errors: boolean;
+  confidence: boolean;
+  mood: boolean;
+};
+
+const DEFAULT_FLAGS: TelemetryFlags = { timing: true, errors: true, confidence: true, mood: false };
+
+/** Granular consent for the behavioural signals the PKM collects. */
+export async function getTelemetryFlags(): Promise<TelemetryFlags> {
+  const { supabase, user } = await requireUser();
+  if (!user) return DEFAULT_FLAGS;
+  const { data } = await supabase
+    .from("profiles")
+    .select("telemetry_flags")
+    .eq("id", user.id)
+    .maybeSingle();
+  const raw = (data?.telemetry_flags ?? {}) as Partial<TelemetryFlags>;
+  return { ...DEFAULT_FLAGS, ...raw };
+}
+
+export async function updateTelemetryFlags(flags: TelemetryFlags) {
+  const { supabase, user } = await requireUser();
+  if (!user) return { ok: false as const, error: "Not signed in" };
+  const { error } = await supabase
+    .from("profiles")
+    .update({ telemetry_flags: flags })
+    .eq("id", user.id);
+  if (error) return { ok: false as const, error: "Could not save" };
+  return { ok: true as const };
+}
+
 export async function updateStudyPreferences(patch: Partial<{
   daily_goal_minutes: number;
   default_session_minutes: number;

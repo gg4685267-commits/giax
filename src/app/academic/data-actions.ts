@@ -73,6 +73,20 @@ const prefsSchema = z.object({
   week_start: z.enum(["sunday", "monday"]).optional(),
 });
 
+const telemetrySchema = z.object({
+  timing: z.boolean(),
+  errors: z.boolean(),
+  confidence: z.boolean(),
+  mood: z.boolean(),
+});
+
+export async function updateTelemetryFlagsAction(flags: unknown) {
+  await enforceRateLimit("compute", 60);
+  const res = await data.updateTelemetryFlags(telemetrySchema.parse(flags));
+  revalidatePath("/settings/data");
+  return res;
+}
+
 export async function updateStudyPreferencesAction(patch: unknown) {
   await enforceRateLimit("compute", 60);
   const parsed = prefsSchema.parse(patch);

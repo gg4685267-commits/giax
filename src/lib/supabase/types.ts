@@ -56,6 +56,7 @@ export type Database = {
           locale: string
           major: string | null
           onboarding_complete: boolean
+          telemetry_flags: Json
           target_exam_date: string | null
           timezone: string
           university: string | null
@@ -78,6 +79,7 @@ export type Database = {
           locale?: string
           major?: string | null
           onboarding_complete?: boolean
+          telemetry_flags?: Json
           target_exam_date?: string | null
           timezone?: string
           university?: string | null
@@ -100,6 +102,7 @@ export type Database = {
           locale?: string
           major?: string | null
           onboarding_complete?: boolean
+          telemetry_flags?: Json
           target_exam_date?: string | null
           timezone?: string
           university?: string | null

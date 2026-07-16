@@ -66,7 +66,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
         <div className="space-y-6">
           <PremiumCard className="space-y-4">
             <h3 className="font-bold text-lg">Unit Resources</h3>
-            <Link href="/learning/hub" className="w-full block">
+            <Link href="/academic/study-log" className="w-full block">
               <Button variant="default" className="w-full gap-2">
                 <BookOpen className="w-4 h-4" />
                 Go to Learning Hub

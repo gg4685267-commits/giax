@@ -14,7 +14,6 @@ import { getStudyPreferences } from "@/server/services/academic-data";
 import { getSessionUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { MisconceptionPanel } from "@/components/academic/misconception-panel";
-import { IntelligenceClient } from "./intelligence-client";
 import { PremiumCard } from "@/components/ui/premium-card";
 
 export const metadata = { title: "Readiness AI · GIAx" };
@@ -474,19 +473,6 @@ export default async function IntelligencePage() {
           </PremiumCard>
         </section>
       )}
-
-      {/* ---- The older estimator, labelled honestly ---- */}
-      <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-        <p className="text-muted-foreground">
-          <strong className="text-foreground">Honesty note:</strong> the projection below comes from a model
-          trained on <em>synthetic</em> students — it has never seen your data, so treat it as a formula, not a
-          measurement. The evidence above is real. Replacing this with a calibrated estimate built from your own
-          answers is Feature 8 in the roadmap.
-        </p>
-      </div>
-
-      <IntelligenceClient />
     </div>
   );
 }

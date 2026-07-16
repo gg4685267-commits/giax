@@ -9,8 +9,8 @@ import {
   useSpring,
 } from "framer-motion";
 import {
-  FileText, Gauge, Video, Route, LayoutTemplate, Briefcase,
-  PanelsTopLeft, BarChart3, Sparkles, Settings, Command, X, Search,
+  Gauge, BarChart3, Sparkles, Settings, Command, X, Search,
+  BrainCircuit, Timer, Globe, BookOpenCheck, ClipboardCheck, Award,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,16 +25,16 @@ interface Feature {
 }
 
 const FEATURES: Feature[] = [
-  { id: "resume", name: "AI Resume Builder", desc: "Craft an ATS-ready resume with AI guidance.", href: "/resume", icon: FileText, color: "#6366f1", keywords: "resume cv builder write" },
-  { id: "ats", name: "ATS Analyzer", desc: "Score your resume against applicant tracking systems.", href: "/resume", icon: Gauge, color: "#22d3ee", keywords: "ats analyzer score scan keywords" },
-  { id: "interview", name: "AI Interview Coach", desc: "Practice mock interviews with instant feedback.", href: "/interview", icon: Video, color: "#f59e0b", keywords: "interview coach mock practice" },
-  { id: "roadmap", name: "Career Roadmap", desc: "Your step-by-step path to placement.", href: "/career", icon: Route, color: "#10b981", keywords: "career roadmap path placement" },
-  { id: "templates", name: "Resume Templates", desc: "Premium, recruiter-approved layouts.", href: "/resume", icon: LayoutTemplate, color: "#a78bfa", keywords: "templates layout design resume" },
-  { id: "jobs", name: "Job Matching", desc: "Roles matched to your skills and goals.", href: "/jobs", icon: Briefcase, color: "#f472b6", keywords: "job matching apply tracker openings" },
-  { id: "portfolio", name: "Portfolio Builder", desc: "Showcase projects in a stunning portfolio.", href: "/career/portfolio", icon: PanelsTopLeft, color: "#38bdf8", keywords: "portfolio projects showcase" },
-  { id: "analytics", name: "Analytics Dashboard", desc: "Track progress, mastery and momentum.", href: "/analytics", icon: BarChart3, color: "#34d399", keywords: "analytics dashboard stats charts" },
-  { id: "assistant", name: "AI Assistant", desc: "Your syllabus-aware readiness intelligence.", href: "/academic/intelligence", icon: Sparkles, color: "#c084fc", keywords: "ai assistant readiness intelligence tutor" },
-  { id: "settings", name: "Settings", desc: "Personalise your Academic OS.", href: "/settings", icon: Settings, color: "#94a3b8", keywords: "settings preferences profile" },
+  { id: "readiness", name: "Readiness AI", desc: "Honest readiness, calibration and root-cause tracing.", href: "/academic/intelligence", icon: Gauge, color: "#c084fc", keywords: "readiness calibration misconceptions forecast chronotype" },
+  { id: "mock", name: "Mock Tests", desc: "Exam-style MCQs with confidence tracking and autopsy.", href: "/academic/mock-tests", icon: BrainCircuit, color: "#6366f1", keywords: "mock test exam mcq quiz practice autopsy" },
+  { id: "syllabus", name: "RTU Syllabus", desc: "Weightage, predicted questions and SGPA forecast.", href: "/academic/syllabus", icon: BookOpenCheck, color: "#f59e0b", keywords: "syllabus rtu weightage predicted questions revision" },
+  { id: "plan", name: "Study Plan", desc: "Adaptive plan from your decay curves and sharp hours.", href: "/academic/study-plan", icon: Sparkles, color: "#22d3ee", keywords: "study plan adaptive schedule spaced repetition" },
+  { id: "log", name: "Study Log", desc: "Track focused time and build a streak.", href: "/academic/study-log", icon: Timer, color: "#34d399", keywords: "study log timer session streak hours" },
+  { id: "universe", name: "Knowledge Universe", desc: "A real graph of 11k+ academic concepts.", href: "/academic/universe", icon: Globe, color: "#38bdf8", keywords: "knowledge universe graph concepts research openalex wikidata" },
+  { id: "attendance", name: "Attendance", desc: "Eligibility, bunk budget and recovery maths.", href: "/academic/attendance", icon: ClipboardCheck, color: "#f472b6", keywords: "attendance bunk eligibility 75 percent classes" },
+  { id: "grades", name: "Grades & GPA", desc: "SGPA, CGPA and what you need in the finals.", href: "/academic/grades", icon: Award, color: "#a78bfa", keywords: "grades gpa sgpa cgpa marks target" },
+  { id: "analytics", name: "Analytics", desc: "Progress, mastery and momentum.", href: "/analytics", icon: BarChart3, color: "#10b981", keywords: "analytics dashboard stats charts" },
+  { id: "settings", name: "Settings", desc: "Personalise your Academic OS.", href: "/settings", icon: Settings, color: "#94a3b8", keywords: "settings preferences profile appearance" },
 ];
 
 const usePrefersReduced = () => {

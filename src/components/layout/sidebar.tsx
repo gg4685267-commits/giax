@@ -3,13 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  FileText,
-  Compass,
-  Video,
   BookOpen,
   BookOpenCheck,
   BrainCircuit,
-  Briefcase,
   Settings,
   GraduationCap,
   TrendingUp,
@@ -67,15 +63,6 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { name: "Attendance", href: "/academic/attendance", icon: ClipboardCheck },
       { name: "Achievements", href: "/academic/achievements", icon: Trophy },
       { name: "Analytics", href: "/analytics", icon: TrendingUp },
-    ],
-  },
-  {
-    label: "Career",
-    items: [
-      { name: "Career Hub", href: "/career", icon: Compass },
-      { name: "Resume Builder", href: "/resume", icon: FileText },
-      { name: "Interview Prep", href: "/interview", icon: Video },
-      { name: "Job Tracker", href: "/jobs", icon: Briefcase },
     ],
   },
 ];

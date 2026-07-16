@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 
 const navItems = [
   { name: "Academic OS", href: "/academic", icon: BookOpen },
-  { name: "AI Mind", href: "/ai", icon: BrainCircuit },
+  { name: "Readiness", href: "/academic/intelligence", icon: BrainCircuit },
   { name: "Exam Success", href: "/academic/exam-prep", icon: GraduationCap },
-  { name: "Skill Roadmap", href: "/career", icon: Target },
+  { name: "Study Log", href: "/academic/study-log", icon: Target },
 ];
 
 export function MobileNav() {

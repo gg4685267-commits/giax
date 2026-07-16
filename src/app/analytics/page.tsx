@@ -1,99 +1,145 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
-import { PremiumCard } from "@/components/ui/premium-card";
-import { TrendingUp, Clock, Target, Calendar } from "lucide-react";
-import dynamic from "next/dynamic";
+import Link from "next/link";
+import { Clock, Target, TrendingUp, Calendar, BarChart3 } from "lucide-react";
+import { getAnalyticsIntel } from "@/server/services/analytics-intel";
+import { getSessionUser } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { AnalyticsCharts } from "@/components/analytics/analytics-charts";
 import { ExamCountdown } from "@/components/exam-countdown";
+import { PremiumCard } from "@/components/ui/premium-card";
 
-const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
+export const metadata = { title: "Analytics · GIAx" };
 
-export default function AnalyticsPage() {
-  const [mounted, setMounted] = useState(false);
+const hrs = (m: number) => (m >= 60 ? `${(m / 60).toFixed(1)} hrs` : `${m} min`);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export default async function AnalyticsPage() {
+  const user = isSupabaseConfigured() ? await getSessionUser() : null;
 
-  const studyTimeOption = {
-    tooltip: { trigger: 'axis' },
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
-    xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], axisLine: { lineStyle: { color: 'rgba(100,100,100,0.2)' } } },
-    yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(100,100,100,0.1)', type: 'dashed' } } },
-    series: [
-      {
-        name: 'Hours Studied',
-        type: 'bar',
-        data: [2.5, 3.8, 1.2, 4.0, 5.5, 2.0, 3.2],
-        itemStyle: { color: '#8884d8', borderRadius: [4, 4, 0, 0] }
-      }
-    ]
-  };
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-6 p-2">
+        <header>
+          <h1 className="text-4xl font-bold tracking-tight">Analytics</h1>
+          <p className="text-muted-foreground">Measured from what you actually do — nothing simulated.</p>
+        </header>
+        <div className="mx-auto max-w-md rounded-2xl border border-dashed border-border/60 p-10 text-center text-muted-foreground">
+          <BarChart3 className="mx-auto mb-3 h-8 w-8 opacity-50" />
+          <p>
+            <Link href="/login" className="font-medium text-primary hover:underline">Sign in</Link> to see your
+            analytics.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  const performanceOption = {
-    tooltip: { trigger: 'axis' },
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
-    xAxis: { type: 'category', data: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], axisLine: { lineStyle: { color: 'rgba(100,100,100,0.2)' } } },
-    yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(100,100,100,0.1)' } } },
-    series: [
-      {
-        name: 'Mock Interview Score',
-        type: 'line',
-        smooth: true,
-        data: [65, 72, 80, 88],
-        lineStyle: { width: 4, color: '#82ca9d' },
-        itemStyle: { color: '#82ca9d' },
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [{ offset: 0, color: 'rgba(130,202,157,0.5)' }, { offset: 1, color: 'rgba(130,202,157,0)' }]
-          }
-        }
-      }
-    ]
-  };
+  const a = await getAnalyticsIntel(14);
+
+  const kpis = [
+    {
+      title: "Study time (14d)",
+      value: a.totals.minutes > 0 ? hrs(a.totals.minutes) : "—",
+      sub: `${a.totals.sessions} session${a.totals.sessions === 1 ? "" : "s"}`,
+      icon: Clock,
+    },
+    {
+      title: "Answer accuracy",
+      value: a.totals.accuracy !== null ? `${a.totals.accuracy.toFixed(1)}%` : "—",
+      sub: `${a.totals.answers} answer${a.totals.answers === 1 ? "" : "s"}`,
+      icon: Target,
+    },
+    {
+      title: "Concepts tracked",
+      value: `${a.totals.conceptsTouched}`,
+      sub: "in your knowledge model",
+      icon: TrendingUp,
+    },
+    {
+      title: "Active days (14d)",
+      value: `${a.totals.activeDays}/14`,
+      sub: a.totals.activeDays === 0 ? "no sessions yet" : "days you studied",
+      icon: Calendar,
+    },
+  ];
 
   return (
-    <div className="animate-in-slide space-y-8 p-6 max-w-7xl mx-auto h-full">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold tracking-tight">Analytics Dashboard</h1>
-        <p className="text-muted-foreground">Track your study velocity and placement readiness metrics.</p>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-6 p-2">
+      <header>
+        <h1 className="text-4xl font-bold tracking-tight">Analytics</h1>
+        <p className="text-muted-foreground">
+          Every number below is computed from your own rows. Where there is no data, it says so.
+        </p>
+      </header>
 
       <ExamCountdown />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {[
-          { title: "Weekly Study Time", value: "22.2 hrs", icon: <Clock className="w-5 h-5 text-blue-500" /> },
-          { title: "Resume ATS Average", value: "88/100", icon: <Target className="w-5 h-5 text-green-500" /> },
-          { title: "Mock Interview Avg", value: "8.2/10", icon: <TrendingUp className="w-5 h-5 text-purple-500" /> },
-          { title: "Study Streak", value: "12 Days", icon: <Calendar className="w-5 h-5 text-orange-500" /> },
-        ].map((stat, i) => (
-          <PremiumCard key={i} className="flex flex-row items-center justify-between p-6">
+        {kpis.map((k) => (
+          <PremiumCard key={k.title} className="flex flex-row items-center justify-between p-6">
             <div>
-              <p className="text-sm font-medium text-muted-foreground mb-1">{stat.title}</p>
-              <h2 className="text-3xl font-bold">{stat.value}</h2>
+              <p className="mb-1 text-sm font-medium text-muted-foreground">{k.title}</p>
+              <h2 className="text-3xl font-bold tabular-nums">{k.value}</h2>
+              <p className="text-[11px] text-muted-foreground">{k.sub}</p>
             </div>
-            <div className="bg-secondary p-3 rounded-full">{stat.icon}</div>
+            <div className="rounded-full bg-secondary p-3">
+              <k.icon className="h-5 w-5 text-primary" />
+            </div>
           </PremiumCard>
         ))}
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <PremiumCard className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold">Study Velocity</h2>
-          <div className="h-[300px] w-full">
-            {mounted ? <ReactECharts option={studyTimeOption} style={{ height: '100%', width: '100%' }} /> : <div className="animate-pulse bg-secondary/50 w-full h-full rounded-xl" />}
+      <AnalyticsCharts
+        studyByDay={a.studyByDay}
+        accuracyTrend={a.accuracyTrend}
+        masteryDistribution={a.masteryDistribution}
+        hasStudyData={a.hasStudyData}
+        hasAnswerData={a.hasAnswerData}
+      />
+
+      {a.subjects.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Effort vs. result</h2>
+          <p className="text-sm text-muted-foreground">
+            Time invested against what it bought — the pairing that reveals a subject you are studying hard and
+            still losing.
+          </p>
+          <div className="overflow-hidden rounded-xl border border-border/60">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5">Subject</th>
+                  <th className="px-4 py-2.5 text-right">Time</th>
+                  <th className="px-4 py-2.5 text-right">Answers</th>
+                  <th className="px-4 py-2.5 text-right">Accuracy</th>
+                  <th className="px-4 py-2.5 text-right">Mastery</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {a.subjects.map((s) => (
+                  <tr key={s.subjectId}>
+                    <td className="px-4 py-2.5 font-medium">{s.shortName}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                      {s.minutes ? hrs(s.minutes) : "—"}
+                    </td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{s.answers || "—"}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">
+                      {s.accuracy !== null ? (
+                        <span className={s.accuracy >= 40 ? "text-primary" : "text-red-500"}>
+                          {s.accuracy.toFixed(0)}%
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                      {s.mastery !== null ? `${s.mastery.toFixed(0)}%` : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </PremiumCard>
-        <PremiumCard className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold">Placement Readiness</h2>
-          <div className="h-[300px] w-full">
-            {mounted ? <ReactECharts option={performanceOption} style={{ height: '100%', width: '100%' }} /> : <div className="animate-pulse bg-secondary/50 w-full h-full rounded-xl" />}
-          </div>
-        </PremiumCard>
-      </div>
+        </section>
+      )}
     </div>
   );
 }

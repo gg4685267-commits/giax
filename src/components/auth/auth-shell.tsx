@@ -19,8 +19,9 @@ export function AuthShell({
   footer,
   wide = false,
 }: {
-  title: string;
-  subtitle: string;
+  /** Omit on /login, where <AuthHero/> is the page's heading instead. */
+  title?: string;
+  subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
   /** Widens the form column for the multi-step flow. */
@@ -58,10 +59,12 @@ export function AuthShell({
             </span>
           </Link>
 
-          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-white">{title}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#a29db4]">{subtitle}</p>
+          {title && (
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-white">{title}</h1>
+          )}
+          {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-[#a29db4]">{subtitle}</p>}
 
-          <div className="mt-8">{children}</div>
+          <div className={title ? "mt-8" : ""}>{children}</div>
 
           {footer && <div className="mt-8 text-center text-sm text-[#a29db4]">{footer}</div>}
         </div>

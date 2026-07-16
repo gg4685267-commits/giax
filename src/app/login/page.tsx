@@ -15,9 +15,9 @@ export default async function LoginPage({
   const next = safeNextPath(sp.next ?? sp.redirectedFrom);
 
   return (
+    // No title/subtitle: <AuthHero/> below is this page's heading. A separate
+    // "Welcome back" above it put the word GIAX on screen three times.
     <AuthShell
-      title="Welcome back"
-      subtitle="Pick up where you left off."
       footer={
         <>
           New here?{" "}
@@ -34,7 +34,7 @@ export default async function LoginPage({
 
       <OAuthButtons next={next} />
 
-      <div className="my-6 flex items-center gap-3 text-xs text-[#6f6980]">
+      <div className="my-6 flex items-center gap-3 text-xs text-[#8b849c]">
         <span className="h-px flex-1 bg-white/10" />
         or continue with email
         <span className="h-px flex-1 bg-white/10" />

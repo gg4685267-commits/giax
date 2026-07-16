@@ -96,7 +96,7 @@ export function EmailAuthForm({ next = "/academic" }: { next?: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={Boolean(error)}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition-colors placeholder:text-[#6f6980] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition-colors placeholder:text-[#8b849c] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25"
           placeholder="you@example.com"
         />
       </div>
@@ -122,7 +122,7 @@ export function EmailAuthForm({ next = "/academic" }: { next?: string }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={Boolean(error)}
-            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 pr-11 text-sm text-white outline-none transition-colors placeholder:text-[#6f6980] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 pr-11 text-sm text-white outline-none transition-colors placeholder:text-[#8b849c] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25"
             placeholder="••••••••••••"
           />
           <button

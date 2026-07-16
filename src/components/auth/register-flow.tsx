@@ -117,7 +117,7 @@ type UsernameState = "idle" | "checking" | "available" | "taken" | "invalid";
 /* ── shared field primitives ─────────────────────────────────────────────── */
 
 const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition-colors placeholder:text-[#6f6980] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25 disabled:opacity-50";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition-colors placeholder:text-[#8b849c] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25 disabled:opacity-50";
 
 function Field({
   label,
@@ -136,7 +136,7 @@ function Field({
     <div className="space-y-1.5">
       <label htmlFor={htmlFor} className="flex items-center gap-2 text-[13px] font-medium text-[#c9c4d6]">
         {label}
-        {optional && <span className="text-[11px] font-normal text-[#6f6980]">optional</span>}
+        {optional && <span className="text-[11px] font-normal text-[#8b849c]">optional</span>}
       </label>
       {children}
       {hint && <p className="text-xs text-[#8b849c]">{hint}</p>}
@@ -339,7 +339,7 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
           We sent a link to <span className="font-medium text-white">{d.email}</span>. Open it and your account —
           along with everything you just told us — is ready.
         </p>
-        <p className="mt-4 text-xs text-[#6f6980]">
+        <p className="mt-4 text-xs text-[#8b849c]">
           Nothing in your inbox after a minute? Check spam before requesting another.
         </p>
       </div>
@@ -454,7 +454,7 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
               hint="3–20 characters: letters, numbers and underscores, starting with a letter."
             >
               <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#6f6980]">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8b849c]">
                   @
                 </span>
                 <input
@@ -466,7 +466,7 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
                   aria-describedby="r-user-state"
                 />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
-                  {uname === "checking" && <Loader2 className="h-4 w-4 animate-spin text-[#6f6980]" />}
+                  {uname === "checking" && <Loader2 className="h-4 w-4 animate-spin text-[#8b849c]" />}
                   {uname === "available" && <Check className="h-4 w-4 text-emerald-400" />}
                   {(uname === "taken" || uname === "invalid") && <X className="h-4 w-4 text-red-400" />}
                 </span>
@@ -639,7 +639,7 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
                 </div>
               ))}
             </dl>
-            <p className="text-xs leading-relaxed text-[#6f6980]">
+            <p className="text-xs leading-relaxed text-[#8b849c]">
               Creating an account means you accept that GIAx stores the above to run your workspace. Your data stays
               yours — row-level security means no other account can read it.
             </p>

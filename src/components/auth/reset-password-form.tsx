@@ -69,7 +69,7 @@ export function ResetPasswordForm() {
   }
 
   const inputCls =
-    "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition-colors placeholder:text-[#6f6980] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25";
+    "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition-colors placeholder:text-[#8b849c] focus:border-[var(--auth-violet)] focus:ring-2 focus:ring-[var(--auth-violet)]/25";
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>

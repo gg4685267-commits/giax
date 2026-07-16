@@ -1,10 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-type Provider = "google" | "github" | "azure";
+/**
+ * Google and GitHub. Nothing else.
+ *
+ * GitHub asks for `read:user user:email` because the signed-in student's GitHub
+ * panel renders their real profile; without the scope the panel would have
+ * nothing true to show.
+ */
+type Provider = "google" | "github";
 
 const GoogleMark = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -21,19 +29,14 @@ const GithubMark = () => (
   </svg>
 );
 
-const MicrosoftMark = () => (
-  <svg width="16" height="16" viewBox="0 0 23 23" aria-hidden="true">
-    <path fill="#F25022" d="M1 1h10v10H1z" />
-    <path fill="#7FBA00" d="M12 1h10v10H12z" />
-    <path fill="#00A4EF" d="M1 12h10v10H1z" />
-    <path fill="#FFB900" d="M12 12h10v10H12z" />
-  </svg>
-);
-
-const PROVIDERS: { id: Provider; label: string; mark: React.ReactNode }[] = [
+const PROVIDERS: {
+  id: Provider;
+  label: string;
+  mark: React.ReactNode;
+  scopes?: string;
+}[] = [
   { id: "google", label: "Continue with Google", mark: <GoogleMark /> },
-  { id: "github", label: "Continue with GitHub", mark: <GithubMark /> },
-  { id: "azure", label: "Continue with Microsoft", mark: <MicrosoftMark /> },
+  { id: "github", label: "Continue with GitHub", mark: <GithubMark />, scopes: "read:user user:email" },
 ];
 
 export function OAuthButtons({ next = "/academic" }: { next?: string }) {
@@ -44,49 +47,56 @@ export function OAuthButtons({ next = "/academic" }: { next?: string }) {
   async function signIn(provider: Provider) {
     setError(null);
     if (!configured) {
-      setError("Auth is not configured yet. Add your Supabase keys to enable sign-in.");
+      setError("Sign-in is not configured on this deployment yet.");
       return;
     }
     setLoading(provider);
     try {
       const supabase = createClient();
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const spec = PROVIDERS.find((p) => p.id === provider);
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: provider === "azure" ? "azure" : provider,
+        provider,
         options: {
-          redirectTo,
-          ...(provider === "azure" ? { scopes: "email openid profile" } : {}),
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          ...(spec?.scopes ? { scopes: spec.scopes } : {}),
         },
       });
       if (error) {
-        setError(error.message);
+        // The common cause is the provider not being enabled in Supabase yet.
+        // Say so plainly instead of echoing a bare API string.
+        setError(
+          /provider is not enabled/i.test(error.message)
+            ? `${provider === "google" ? "Google" : "GitHub"} sign-in is not enabled on this project yet.`
+            : error.message,
+        );
         setLoading(null);
       }
-      // On success the browser is redirected to the provider.
+      // On success the browser leaves for the provider; no cleanup needed.
     } catch {
-      setError("Could not start sign-in. Please try again.");
+      setError("Could not reach the sign-in service. Check your connection and try again.");
       setLoading(null);
     }
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {PROVIDERS.map((p) => (
         <button
           key={p.id}
           type="button"
           onClick={() => signIn(p.id)}
           disabled={loading !== null}
-          aria-label={p.label}
-          className="group flex w-full items-center justify-center gap-3 rounded-xl border border-border/70 bg-background px-4 py-3 text-sm font-medium text-foreground transition-all hover:border-primary/50 hover:bg-background hover:shadow-[0_0_0_3px_color-mix(in_oklch,var(--primary)_18%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 active:scale-[0.99]"
+          className="group relative flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-medium text-foreground transition-all duration-200 hover:border-white/20 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--auth-bg)] disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.99]"
         >
-          <span className="grid h-5 w-5 place-items-center">{p.mark}</span>
+          <span className="grid h-5 w-5 shrink-0 place-items-center">{p.mark}</span>
           <span>{loading === p.id ? "Redirecting…" : p.label}</span>
         </button>
       ))}
+
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
+        <p role="alert" className="flex items-start gap-2 pt-1 text-sm text-red-400">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       )}
     </div>

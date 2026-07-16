@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthShell, AuthHero } from "@/components/auth/auth-shell";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { EmailAuthForm } from "@/components/auth/email-auth-form";
 import { safeNextPath } from "@/lib/supabase/config";
@@ -17,25 +17,30 @@ export default async function LoginPage({
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Sign in to your academic operating system."
+      subtitle="Pick up where you left off."
       footer={
         <>
-          New to GIAx?{" "}
-          <Link href="/register" className="font-medium text-primary hover:underline">
+          New here?{" "}
+          <Link
+            href={`/register${next !== "/academic" ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="rounded font-medium text-[var(--auth-violet-lit)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)]"
+          >
             Create an account
           </Link>
         </>
       }
     >
+      <AuthHero />
+
       <OAuthButtons next={next} />
 
-      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
+      <div className="my-6 flex items-center gap-3 text-xs text-[#6f6980]">
+        <span className="h-px flex-1 bg-white/10" />
         or continue with email
-        <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-white/10" />
       </div>
 
-      <EmailAuthForm mode="signin" next={next} />
+      <EmailAuthForm next={next} />
     </AuthShell>
   );
 }

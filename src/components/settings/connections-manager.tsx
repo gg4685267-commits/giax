@@ -6,11 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 
-type Prov = "google" | "github" | "azure";
+// Google and GitHub only — these mirror the providers offered at sign-in, and
+// listing one here that sign-in does not support would be a dead button.
+type Prov = "google" | "github";
 const PROVIDERS: { id: Prov; label: string }[] = [
   { id: "google", label: "Google" },
   { id: "github", label: "GitHub" },
-  { id: "azure", label: "Microsoft" },
 ];
 
 export function ConnectionsManager() {

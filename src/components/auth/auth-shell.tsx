@@ -1,90 +1,104 @@
 import type { ReactNode } from "react";
-import { GraduationCap, Sparkles, Target, BookOpen } from "lucide-react";
-
-const FEATURES = [
-  { icon: BookOpen, title: "RTU Sem-3, verbatim", desc: "Full syllabus, real PYQs, formulas, labs & viva — structured per unit." },
-  { icon: Target, title: "Exam-Readiness AI", desc: "A trained model scores how ready you are and what to revise next." },
-  { icon: Sparkles, title: "Mock tests & spaced repetition", desc: "SM-2 review, dynamic mastery, streaks and grade analytics." },
-];
+import Link from "next/link";
+import { ShowcaseCarousel } from "@/components/auth/showcase-carousel";
 
 /**
- * Split-screen auth surface: a focused login/register card on the left, and a
- * calm, developer-portal style preview on the right. Fully responsive — the
- * preview drops below the card on small screens.
+ * The signed-out surface: form on the left, showcase on the right.
+ *
+ * `.auth-scope` (see globals.css) redefines the theme tokens for this subtree
+ * only. That is what keeps the violet confined to authentication — the signed-in
+ * app keeps its own accent, and nothing outside this tree changes.
+ *
+ * On narrow screens the showcase is dropped rather than stacked: on a phone it
+ * would push the form below the fold, and the form is the reason for the page.
  */
 export function AuthShell({
   title,
   subtitle,
   children,
   footer,
+  wide = false,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** Widens the form column for the multi-step flow. */
+  wide?: boolean;
 }) {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background text-foreground">
-      {/* subtle tech grid + accent glows */}
-      <div aria-hidden className="auth-grid pointer-events-none absolute inset-0 opacity-[0.35]" />
+    <div className="auth-scope relative min-h-screen w-full overflow-hidden">
+      <div aria-hidden className="auth-grid pointer-events-none absolute inset-0 opacity-25" />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full blur-3xl"
-        style={{ background: "radial-gradient(closest-side, color-mix(in oklch, var(--primary) 30%, transparent), transparent)" }}
+        className="auth-aurora pointer-events-none absolute -left-48 -top-48 h-[34rem] w-[34rem] rounded-full blur-[120px]"
+        style={{ background: "radial-gradient(closest-side, rgba(139,92,246,0.30), transparent)" }}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 right-[-6rem] h-[26rem] w-[26rem] rounded-full blur-3xl"
-        style={{ background: "radial-gradient(closest-side, color-mix(in oklch, var(--primary) 22%, transparent), transparent)" }}
+        className="auth-aurora pointer-events-none absolute -bottom-56 right-[-10rem] h-[32rem] w-[32rem] rounded-full blur-[120px]"
+        style={{ background: "radial-gradient(closest-side, rgba(109,40,217,0.24), transparent)" }}
       />
 
-      <div className="relative mx-auto grid min-h-screen max-w-6xl grid-cols-1 items-center gap-10 px-6 py-10 lg:grid-cols-2 lg:gap-16">
-        {/* Left: auth card */}
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-8 flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_0_28px_-6px_var(--primary)]">
-              <GraduationCap className="h-5 w-5" />
+      <div className="relative mx-auto grid min-h-screen w-full max-w-[1180px] grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:px-10">
+        {/* Left: identity + form */}
+        <div className={`mx-auto w-full ${wide ? "max-w-lg" : "max-w-[26rem]"}`}>
+          <Link
+            href="/academic"
+            className="mb-10 inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--auth-bg)]"
+          >
+            <span
+              className="grid h-8 w-8 place-items-center rounded-lg text-[13px] font-bold text-white"
+              style={{ background: "linear-gradient(135deg, #a78bfa, #7c3aed)" }}
+            >
+              G
             </span>
-            <span className="text-lg font-semibold tracking-tight">
-              GIA<span className="text-primary">x</span>
+            <span className="text-[15px] font-semibold tracking-tight text-white">
+              GIA<span className="text-[var(--auth-violet-lit)]">X</span>
             </span>
-          </div>
+          </Link>
 
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-2 text-muted-foreground">{subtitle}</p>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-white">{title}</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-[#a29db4]">{subtitle}</p>
 
-          <div className="mt-8 rounded-2xl border border-border/60 bg-card p-6 shadow-xl">
-            {children}
-          </div>
+          <div className="mt-8">{children}</div>
 
-          {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
+          {footer && <div className="mt-8 text-center text-sm text-[#a29db4]">{footer}</div>}
         </div>
 
-        {/* Right: preview / featured content */}
+        {/* Right: showcase. Hidden below lg — see the note above. */}
         <aside className="hidden lg:block">
-          <div className="mb-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Your personal academic &amp; tech vault
-            </span>
-          </div>
-          <div className="space-y-4">
-            {FEATURES.map((f) => (
-              <div
-                key={f.title}
-                className="group flex items-start gap-4 rounded-2xl border border-border/50 bg-card p-5 transition-all hover:border-primary/40 hover:bg-card"
-              >
-                <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <f.icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
-                </div>
-              </div>
-            ))}
+          <div className="relative h-[30rem] overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.02] p-10 backdrop-blur-sm">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px"
+              style={{ background: "linear-gradient(90deg, transparent, rgba(167,139,250,0.5), transparent)" }}
+            />
+            <ShowcaseCarousel />
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The product statement, shown above the sign-in form. Separated from AuthShell
+ * so the multi-step register flow can omit it — by step 3 the student has read
+ * it and it becomes noise.
+ */
+export function AuthHero() {
+  return (
+    <div className="mb-8">
+      <h1 className="text-[32px] font-semibold leading-[1.15] tracking-tight text-white">
+        GIA<span className="text-[var(--auth-violet-lit)]">X</span>
+      </h1>
+      <p className="mt-1.5 text-[15px] font-medium text-[#c9c4d6]">
+        Academic Intelligence Operating System
+      </p>
+      <p className="mt-3 text-[15px] leading-relaxed text-[#a29db4]">
+        One secure workspace for your syllabus, your practice, and an honest read on how ready you actually are.
+      </p>
     </div>
   );
 }

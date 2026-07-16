@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
-import { EmailAuthForm } from "@/components/auth/email-auth-form";
+import { RegisterFlow } from "@/components/auth/register-flow";
 import { safeNextPath } from "@/lib/supabase/config";
 
 export const metadata = { title: "Create account · GIAx" };
@@ -16,12 +16,16 @@ export default async function RegisterPage({
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Start your personalized exam-prep in under a minute."
+      wide
+      title="Set up your workspace"
+      subtitle="Five short steps. Everything you answer shapes what GIAx shows you."
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <Link
+            href={`/login${next !== "/academic" ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="rounded font-medium text-[var(--auth-violet-lit)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)]"
+          >
             Sign in
           </Link>
         </>
@@ -29,17 +33,13 @@ export default async function RegisterPage({
     >
       <OAuthButtons next={next} />
 
-      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        or sign up with email
-        <span className="h-px flex-1 bg-border" />
+      <div className="my-6 flex items-center gap-3 text-xs text-[#6f6980]">
+        <span className="h-px flex-1 bg-white/10" />
+        or set it up with email
+        <span className="h-px flex-1 bg-white/10" />
       </div>
 
-      <EmailAuthForm mode="signup" next={next} />
-
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        By continuing you agree to keep your study data on your own Supabase project.
-      </p>
+      <RegisterFlow next={next} />
     </AuthShell>
   );
 }

@@ -63,6 +63,27 @@ export type Database = {
           university: string | null
           updated_at: string
           week_start: string
+          // Captured by the multi-step sign-up and mapped in by handle_new_user().
+          preferred_name: string | null
+          username: string | null
+          phone: string | null
+          country_code: string | null
+          college: string | null
+          degree: string | null
+          branch: string | null
+          semester: number | null
+          year: number | null
+          student_id: string | null
+          roll_number: string | null
+          learning_goals: string[] | null
+          programming_languages: string[] | null
+          skills: string[] | null
+          interests: string[] | null
+          career_goal: string | null
+          github_username: string | null
+          linkedin_url: string | null
+          portfolio_url: string | null
+          signup_step: number
         }
         Insert: {
           accent_color?: string | null
@@ -87,6 +108,26 @@ export type Database = {
           university?: string | null
           updated_at?: string
           week_start?: string
+          preferred_name?: string | null
+          username?: string | null
+          phone?: string | null
+          country_code?: string | null
+          college?: string | null
+          degree?: string | null
+          branch?: string | null
+          semester?: number | null
+          year?: number | null
+          student_id?: string | null
+          roll_number?: string | null
+          learning_goals?: string[] | null
+          programming_languages?: string[] | null
+          skills?: string[] | null
+          interests?: string[] | null
+          career_goal?: string | null
+          github_username?: string | null
+          linkedin_url?: string | null
+          portfolio_url?: string | null
+          signup_step?: number
         }
         Update: {
           accent_color?: string | null
@@ -111,6 +152,26 @@ export type Database = {
           university?: string | null
           updated_at?: string
           week_start?: string
+          preferred_name?: string | null
+          username?: string | null
+          phone?: string | null
+          country_code?: string | null
+          college?: string | null
+          degree?: string | null
+          branch?: string | null
+          semester?: number | null
+          year?: number | null
+          student_id?: string | null
+          roll_number?: string | null
+          learning_goals?: string[] | null
+          programming_languages?: string[] | null
+          skills?: string[] | null
+          interests?: string[] | null
+          career_goal?: string | null
+          github_username?: string | null
+          linkedin_url?: string | null
+          portfolio_url?: string | null
+          signup_step?: number
         }
         Relationships: []
       }
@@ -508,6 +569,10 @@ export type Database = {
     Views: { [_ in never]: never }
     Functions: {
       delete_current_user: { Args: Record<PropertyKey, never>; Returns: undefined }
+      /** Handle availability for the sign-up form; callable while anonymous. */
+      username_available: { Args: { candidate: string }; Returns: boolean }
+      /** 0–100 profile completeness, computed in SQL so every surface agrees. */
+      profile_completion: { Args: { p_id: string }; Returns: number }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }

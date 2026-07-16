@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -37,11 +38,15 @@ export const dynamic = "force-dynamic";
  * assistant, radial command wheel and onboarding overlay are deliberately gone —
  * four competing navigation surfaces were the source of the clutter.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // next-themes emits an inline anti-flash script; under the strict nonce CSP
+  // (src/proxy.ts) it is refused unless it carries the per-request nonce.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
       <html
         lang="en"
@@ -49,7 +54,13 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <body className="min-h-full flex flex-col md:flex-row bg-background text-foreground">
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+            nonce={nonce}
+          >
             <AppProviders>
               <AccentApplier />
               <PreferencesApplier />

@@ -411,6 +411,63 @@ export type Database = {
         }
         Relationships: []
       }
+      kg_concepts: {
+        Row: {
+          id: string
+          source: string
+          external_id: string
+          name: string
+          level: string
+          description: string | null
+          keywords: string[] | null
+          wikidata_id: string | null
+          wikipedia_url: string | null
+          works_count: number | null
+          cited_by_count: number | null
+          created_at: string
+        }
+        Insert: {
+          id: string
+          source: string
+          external_id: string
+          name: string
+          level: string
+          description?: string | null
+          keywords?: string[] | null
+          wikidata_id?: string | null
+          wikipedia_url?: string | null
+          works_count?: number | null
+          cited_by_count?: number | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          source?: string
+          external_id?: string
+          name?: string
+          level?: string
+          description?: string | null
+          keywords?: string[] | null
+          wikidata_id?: string | null
+          wikipedia_url?: string | null
+          works_count?: number | null
+          cited_by_count?: number | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      kg_edges: {
+        Row: { from_id: string; to_id: string; relation: string; weight: number }
+        Insert: { from_id: string; to_id: string; relation: string; weight?: number }
+        Update: { from_id?: string; to_id?: string; relation?: string; weight?: number }
+        Relationships: []
+      }
+      kg_syllabus_links: {
+        Row: { concept_id: string; topic_id: string; subject_id: string; confidence: number }
+        Insert: { concept_id: string; topic_id: string; subject_id: string; confidence?: number }
+        Update: { concept_id?: string; topic_id?: string; subject_id?: string; confidence?: number }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {

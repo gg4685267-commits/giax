@@ -1,191 +1,296 @@
-"use client";
-
-import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
+import { Globe, Network, Search, ExternalLink, ArrowUpRight, Layers } from "lucide-react";
 import {
-  ChevronRight, LayoutGrid, ArrowUpRight, BookOpen, FlaskConical,
-  Gauge, ShieldAlert, Layers, GraduationCap,
-} from "lucide-react";
-import { subjectCatalog } from "@/lib/academic/data/catalog";
-import {
-  useAcademicStore, useHydrated, masteryOf, selectMasteredCount,
-} from "@/store/academic-store";
+  getGraphStats,
+  getDomains,
+  getChildren,
+  searchConcepts,
+  getConceptDetail,
+  type KgConcept,
+} from "@/server/services/knowledge-graph";
+import { PremiumCard } from "@/components/ui/premium-card";
 
-/** Muted accent per subject (thin border / dot only — no glow). */
-const ACCENT: Record<string, string> = {
-  "sky-500": "#38bdf8", "red-500": "#f87171", "red-600": "#ef4444",
-  "blue-500": "#60a5fa", "blue-600": "#3b82f6", "violet-500": "#a78bfa",
-  "amber-500": "#fbbf24", "cyan-500": "#22d3ee", "emerald-500": "#34d399",
-  "orange-600": "#fb923c", "indigo-500": "#818cf8", "pink-500": "#f472b6",
-  "yellow-500": "#facc15",
+export const metadata = { title: "Knowledge Universe · GIAx" };
+
+const compact = (n: number) =>
+  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}k` : `${n}`;
+
+const LEVEL_TONE: Record<string, string> = {
+  domain: "bg-primary/15 text-primary",
+  field: "bg-sky-500/15 text-sky-500",
+  subfield: "bg-violet-500/15 text-violet-500",
+  topic: "bg-emerald-500/15 text-emerald-500",
+  discipline: "bg-amber-500/15 text-amber-500",
 };
-const accentFor = (t: string) => ACCENT[t.replace("text-", "")] ?? "#818cf8";
 
-const TABS = [
-  { id: 3 as const, label: "Third Sem" },
-  { id: 4 as const, label: "Fourth Sem" },
-  { id: 0 as const, label: "All" },
-];
-
-function readinessOf(m: number) {
-  if (m >= 80) return { label: "Exam-Ready", tone: "text-emerald-400" };
-  if (m >= 60) return { label: "On Track", tone: "text-sky-400" };
-  if (m >= 40) return { label: "Developing", tone: "text-amber-400" };
-  return { label: "Foundational", tone: "text-zinc-400" };
-}
-function revisionOf(m: number) {
-  if (m < 40) return { label: "High", tone: "text-amber-400" };
-  if (m < 70) return { label: "Medium", tone: "text-sky-400" };
-  return { label: "Low", tone: "text-emerald-400" };
-}
-function difficultyOf(s: (typeof subjectCatalog)[number]) {
-  return Math.max(1, Math.min(5,
-    (s.credits >= 4 ? 3 : 2) + (s.hasLab ? 1 : 0) +
-    (s.tags.some((t) => ["numerical-heavy", "placement-critical", "theory"].includes(t)) ? 1 : 0)));
-}
-
-export default function KnowledgeConsolePage() {
-  const hydrated = useHydrated();
-  const progress = useAcademicStore((s) => s.progress);
-  const [tab, setTab] = useState<0 | 3 | 4>(3);
-
-  const rows = useMemo(() => {
-    return subjectCatalog
-      .filter((s) => tab === 0 || s.semester === tab)
-      .map((s) => {
-        const entries = Object.entries(progress).filter(([k]) => k.startsWith(s.id + "-"));
-        const mastery = hydrated && entries.length
-          ? Math.round(entries.reduce((a, [, p]) => a + masteryOf(p), 0) / entries.length)
-          : 0;
-        return { ...s, accent: accentFor(s.color), mastery };
-      })
-      .sort((a, b) => a.mastery - b.mastery);
-  }, [tab, progress, hydrated]);
-
-  const kpis = useMemo(() => {
-    const total = rows.length;
-    const avg = total ? Math.round(rows.reduce((a, r) => a + r.mastery, 0) / total) : 0;
-    const mastered = hydrated ? selectMasteredCount(progress) : 0;
-    const needsRevision = rows.filter((r) => r.mastery < 40).length;
-    return { total, avg, mastered, needsRevision };
-  }, [rows, progress, hydrated]);
-
+function ConceptCard({ c }: { c: KgConcept }) {
   return (
-    <div className="animate-in-slide mx-auto h-full max-w-6xl space-y-8 overflow-y-auto p-6">
-      {/* header */}
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <Link href="/academic" className="transition-colors hover:text-primary">Academic OS</Link>
-          <ChevronRight className="h-4 w-4" /> <span>Subject Console</span>
+    <Link
+      href={`/academic/universe?id=${encodeURIComponent(c.id)}`}
+      className="group flex flex-col gap-2 rounded-xl border border-border/60 bg-card p-4 transition-all hover:border-primary/40"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span
+          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+            LEVEL_TONE[c.level] ?? "bg-secondary text-muted-foreground"
+          }`}
+        >
+          {c.level}
+        </span>
+        {c.worksCount > 0 && (
+          <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+            {compact(c.worksCount)} works
+          </span>
+        )}
+      </div>
+      <p className="font-semibold leading-snug group-hover:text-primary">{c.name}</p>
+      {c.description && <p className="line-clamp-2 text-xs text-muted-foreground">{c.description}</p>}
+    </Link>
+  );
+}
+
+export default async function UniversePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string; q?: string }>;
+}) {
+  const { id, q } = await searchParams;
+  const stats = await getGraphStats();
+
+  /* ---------------- concept detail ---------------- */
+  if (id) {
+    const detail = await getConceptDetail(id);
+    if (!detail) {
+      return (
+        <div className="mx-auto max-w-5xl p-2">
+          <p className="text-muted-foreground">
+            Concept not found.{" "}
+            <Link href="/academic/universe" className="text-primary hover:underline">
+              Back to the Universe
+            </Link>
+          </p>
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><LayoutGrid className="h-7 w-7" /></div>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Subject Console</h1>
-              <p className="mt-0.5 text-sm text-muted-foreground">Your RTU B.Tech CSE curriculum — mastery, readiness and revision at a glance.</p>
-            </div>
-          </div>
-          {/* semester segmented control */}
-          <div className="inline-flex rounded-lg border border-border/60 bg-secondary/40 p-0.5 text-sm">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                aria-pressed={tab === t.id}
-                className={`rounded-md px-3.5 py-1.5 font-medium transition-colors ${
-                  tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
+      );
+    }
+    const { concept, parents, children, siblings } = detail;
+
+    return (
+      <div className="mx-auto max-w-5xl space-y-8 p-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Link href="/academic/universe" className="transition-colors hover:text-primary">
+            Knowledge Universe
+          </Link>
+          {parents.map((p) => (
+            <span key={p.id} className="flex items-center gap-2">
+              <span>/</span>
+              <Link href={`/academic/universe?id=${encodeURIComponent(p.id)}`} className="hover:text-primary">
+                {p.name}
+              </Link>
+            </span>
+          ))}
+        </div>
+
+        <header className="space-y-3">
+          <span
+            className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold uppercase ${
+              LEVEL_TONE[concept.level] ?? "bg-secondary"
+            }`}
+          >
+            {concept.level} · {concept.source}
+          </span>
+          <h1 className="text-4xl font-bold tracking-tight">{concept.name}</h1>
+          {concept.description && <p className="max-w-3xl text-muted-foreground">{concept.description}</p>}
+          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+            {concept.worksCount > 0 && (
+              <span>
+                <strong className="tabular-nums text-foreground">{compact(concept.worksCount)}</strong> research works
+              </span>
+            )}
+            {concept.citedByCount > 0 && (
+              <span>
+                <strong className="tabular-nums text-foreground">{compact(concept.citedByCount)}</strong> citations
+              </span>
+            )}
+            {concept.wikipediaUrl && (
+              <a
+                href={concept.wikipediaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-primary hover:underline"
               >
-                {t.label}
-              </button>
+                Wikipedia <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+            {concept.wikidataId && (
+              <a
+                href={`https://www.wikidata.org/wiki/${concept.wikidataId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-primary hover:underline"
+              >
+                Wikidata <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+        </header>
+
+        {concept.keywords && concept.keywords.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {concept.keywords.slice(0, 12).map((k) => (
+              <span key={k} className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
+                {k}
+              </span>
             ))}
           </div>
+        )}
+
+        {children.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Layers className="h-5 w-5" /> Narrows into ({children.length})
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {children.map((c) => (
+                <ConceptCard key={c.id} c={c} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {siblings.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Network className="h-5 w-5" /> Neighbouring fields
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Concepts sharing a parent — where interdisciplinary links actually live.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {siblings.map((c) => (
+                <ConceptCard key={c.id} c={c} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  /* ---------------- search ---------------- */
+  if (q) {
+    const results = await searchConcepts(q, 36);
+    return (
+      <div className="mx-auto max-w-6xl space-y-6 p-2">
+        <Link href="/academic/universe" className="text-sm text-muted-foreground hover:text-primary">
+          ← Knowledge Universe
+        </Link>
+        <h1 className="text-3xl font-bold tracking-tight">
+          {results.length} result{results.length === 1 ? "" : "s"} for &ldquo;{q}&rdquo;
+        </h1>
+        <form action="/academic/universe" className="flex gap-2">
+          <input
+            name="q"
+            defaultValue={q}
+            className="w-full max-w-md rounded-lg border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
+          <button className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">
+            Search
+          </button>
+        </form>
+        {results.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-border/60 p-8 text-center text-muted-foreground">
+            Nothing matched. Try a broader term — the graph indexes {compact(stats.concepts)} concepts.
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {results.map((c) => (
+              <ConceptCard key={c.id} c={c} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ---------------- root ---------------- */
+  const domains = await getDomains();
+  const domainChildren = await Promise.all(domains.map((d) => getChildren(d.id, 8)));
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 p-2">
+      <header className="flex items-center gap-3">
+        <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
+          <Globe className="h-6 w-6" />
+        </span>
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight">Knowledge Universe</h1>
+          <p className="mt-1 text-muted-foreground">A real, ingested map of academic knowledge — not notes.</p>
         </div>
       </header>
 
-      {/* KPI row */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Subjects", value: kpis.total, icon: BookOpen },
-          { label: "Avg mastery", value: `${kpis.avg}%`, icon: Gauge },
-          { label: "Topics mastered", value: kpis.mastered, icon: GraduationCap },
-          { label: "Need revision", value: kpis.needsRevision, icon: ShieldAlert },
-        ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border/60 bg-card p-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              <k.icon className="h-3.5 w-3.5" /> {k.label}
-            </div>
-            <div className="mt-1.5 text-2xl font-bold tabular-nums">{k.value}</div>
-          </div>
+          { label: "Concepts", value: compact(stats.concepts) },
+          { label: "Relationships", value: compact(stats.edges) },
+          {
+            label: "Disciplines (Wikidata)",
+            value: compact(stats.bySource.find((s) => s.source === "wikidata")?.count ?? 0),
+          },
+          {
+            label: "Research topics (OpenAlex)",
+            value: compact(stats.byLevel.find((l) => l.level === "topic")?.count ?? 0),
+          },
+        ].map((s) => (
+          <PremiumCard key={s.label} className="space-y-1">
+            <p className="text-3xl font-bold tabular-nums">{s.value}</p>
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+          </PremiumCard>
         ))}
       </div>
 
-      {/* enterprise subject grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {rows.map((s, i) => {
-          const r = readinessOf(s.mastery);
-          const rev = revisionOf(s.mastery);
-          const diff = difficultyOf(s);
-          return (
-            <motion.div
-              key={s.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(i * 0.03, 0.3) }}
-            >
-              <Link href={`/academic/subject/${s.id}`}>
-                <div
-                  className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-border hover:bg-card"
-                  style={{ borderLeft: `2px solid ${s.accent}` }}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-semibold leading-tight">{s.name}</h3>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{s.code} · {s.credits} cr · Sem {s.semester}</p>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                  </div>
+      <PremiumCard className="space-y-3">
+        <form action="/academic/universe" className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              name="q"
+              placeholder="Search the graph — graph theory, cryptography, neural networks…"
+              className="w-full rounded-lg border border-border/70 bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-primary"
+            />
+          </div>
+          <button className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:brightness-110">
+            Search
+          </button>
+        </form>
+        <p className="text-xs text-muted-foreground">
+          Ingested from OpenAlex (topic hierarchy with real publication volumes) and Wikidata (academic-discipline
+          taxonomy). Every concept carries a real description and links back to its source.
+        </p>
+      </PremiumCard>
 
-                  {/* mastery bar */}
-                  <div className="mt-3">
-                    <div className="flex justify-between text-[11px] text-muted-foreground">
-                      <span>Mastery</span><span className="tabular-nums">{s.mastery}%</span>
-                    </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                      <div className="h-1.5 rounded-full" style={{ width: `${s.mastery}%`, background: s.accent }} />
-                    </div>
-                  </div>
-
-                  {/* metrics */}
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg bg-secondary/40 py-1.5">
-                      <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Readiness</div>
-                      <div className={`text-[11px] font-semibold ${r.tone}`}>{r.label}</div>
-                    </div>
-                    <div className="rounded-lg bg-secondary/40 py-1.5">
-                      <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Revision</div>
-                      <div className={`text-[11px] font-semibold ${rev.tone}`}>{rev.label}</div>
-                    </div>
-                    <div className="rounded-lg bg-secondary/40 py-1.5">
-                      <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Difficulty</div>
-                      <div className="text-[11px] font-semibold">{diff}/5</div>
-                    </div>
-                  </div>
-
-                  {/* footer */}
-                  <div className="mt-3 flex items-center gap-3 border-t border-border/40 pt-2.5 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1"><Layers className="h-3.5 w-3.5" /> {s.topicCount} topics</span>
-                    <span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" /> {s.unitCount} units</span>
-                    {s.hasLab && <span className="flex items-center gap-1"><FlaskConical className="h-3.5 w-3.5" /> Lab</span>}
-                  </div>
-                </div>
+      <section className="space-y-6">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <Network className="h-5 w-5" /> The four domains of knowledge
+        </h2>
+        {domains.map((d, i) => (
+          <div key={d.id} className="space-y-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <Link href={`/academic/universe?id=${encodeURIComponent(d.id)}`} className="group flex items-center gap-2">
+                <h3 className="text-xl font-bold group-hover:text-primary">{d.name}</h3>
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
               </Link>
-            </motion.div>
-          );
-        })}
-      </div>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {compact(d.worksCount)} works
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {domainChildren[i].map((c) => (
+                <ConceptCard key={c.id} c={c} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

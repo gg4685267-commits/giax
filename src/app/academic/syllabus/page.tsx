@@ -1,239 +1,213 @@
-"use client";
-
-import React, { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import {
-  ChevronRight, ChevronDown, BookOpenCheck, CheckCircle2, Circle,
-  Lightbulb, Target, Clock, FlaskConical, FileText, ExternalLink,
-} from "lucide-react";
+import { BookOpenCheck, ChevronRight, TrendingUp, Zap, FileQuestion, GraduationCap, Info } from "lucide-react";
+import { subjectCatalog } from "@/lib/academic/data/catalog";
+import { getSubjectIntel, forecastSgpa } from "@/server/services/syllabus-intel";
 import { PremiumCard } from "@/components/ui/premium-card";
-import { RTU_SEM3 } from "@/lib/academic/data/rtu-sem3";
-import { getPyqPapers } from "@/lib/academic/data/pyq-papers";
-import { getRealPyqs, realPyqUnitFrequency } from "@/lib/academic/data/pyq-real";
-import { getKimiPyqs } from "@/lib/academic/data/kimi-pyqs";
-import { useAcademicStore, useHydrated } from "@/store/academic-store";
+import { SyllabusChecklist } from "./syllabus-checklist";
 
-const key = (sid: string, u: number, t: number) => `${sid}-u${u}-t${t}`;
+export const metadata = { title: "RTU Syllabus · GIAx" };
 
-export default function SyllabusPage() {
-  const hydrated = useHydrated();
-  const checked = useAcademicStore((s) => s.syllabusChecked);
-  const toggle = useAcademicStore((s) => s.toggleSyllabus);
-  const [openSubject, setOpenSubject] = useState<string | null>(RTU_SEM3[0]?.subjectId ?? null);
-  const [openUnit, setOpenUnit] = useState<string | null>(null);
+const SEM3 = subjectCatalog.filter((s) => s.semester === 3).map((s) => s.id);
 
-  const totals = useMemo(() => {
-    let total = 0, done = 0;
-    for (const s of RTU_SEM3)
-      for (const u of s.units)
-        u.topics.forEach((_, ti) => { total++; if (hydrated && checked[key(s.subjectId, u.n, ti)]) done++; });
-    return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
-  }, [checked, hydrated]);
+export default async function SyllabusPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string }>;
+}) {
+  const { subject } = await searchParams;
+  const active = subject && SEM3.includes(subject) ? subject : SEM3[0];
 
-  const subjectProgress = (sid: string) => {
-    const subj = RTU_SEM3.find((s) => s.subjectId === sid)!;
-    let total = 0, done = 0;
-    for (const u of subj.units) u.topics.forEach((_, ti) => { total++; if (hydrated && checked[key(sid, u.n, ti)]) done++; });
-    return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
-  };
+  const [intel, sgpa] = await Promise.all([getSubjectIntel(active), forecastSgpa(SEM3)]);
 
   return (
-    <div className="animate-in-slide mx-auto h-full max-w-5xl space-y-6 overflow-y-auto p-6">
+    <div className="mx-auto max-w-6xl space-y-8 p-2">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           <Link href="/academic" className="transition-colors hover:text-primary">Academic OS</Link>
-          <ChevronRight className="h-4 w-4" /> <span>RTU Syllabus (III Sem)</span>
+          <ChevronRight className="h-4 w-4" />
+          <span>RTU Syllabus</span>
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight">RTU <span className="gradient-text">Syllabus Tracker</span></h1>
-            <p className="mt-1 text-muted-foreground">B.Tech CSE (AI) · II Year · III Semester — official RTU Kota curriculum (2021-22).</p>
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
+            <BookOpenCheck className="h-7 w-7" />
           </div>
-          <div className="text-right">
-            <div className="text-3xl font-bold tabular-nums text-primary">{totals.pct}%</div>
-            <div className="text-xs text-muted-foreground">{totals.done}/{totals.total} topics done</div>
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight">RTU Syllabus Intelligence</h1>
+            <p className="mt-1 text-muted-foreground">
+              Not a document — a paper you can predict, weighted by what the real exams actually asked.
+            </p>
           </div>
         </div>
       </header>
 
-      <div className="space-y-4">
-        {RTU_SEM3.map((subj) => {
-          const sp = subjectProgress(subj.subjectId);
-          const open = openSubject === subj.subjectId;
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <GraduationCap className="h-5 w-5" /> SGPA forecast
+        </h2>
+        <PremiumCard className="space-y-4">
+          <div>
+            <p className="text-5xl font-bold tabular-nums">{sgpa.sgpa.toFixed(2)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              likely range{" "}
+              <strong className="tabular-nums text-foreground">
+                {sgpa.sgpaLow.toFixed(2)}–{sgpa.sgpaHigh.toFixed(2)}
+              </strong>{" "}
+              · {sgpa.totalCredits} credits
+            </p>
+          </div>
+          <div className="space-y-1.5 border-t border-border pt-3">
+            {sgpa.subjects.map((s) => (
+              <div key={s.subjectId} className="flex items-center gap-3 text-sm">
+                <span className="w-44 shrink-0 truncate text-muted-foreground">{s.name}</span>
+                <div className="h-1.5 flex-1 rounded-full bg-secondary">
+                  <div
+                    className={`h-1.5 rounded-full ${s.predictedPercent >= 40 ? "bg-primary" : "bg-red-500"}`}
+                    style={{ width: `${Math.max(2, s.predictedPercent)}%` }}
+                  />
+                </div>
+                <span className="w-44 shrink-0 text-right tabular-nums text-[11px] text-muted-foreground">
+                  {s.predictedPercent}% · <strong className="text-foreground">{s.grade}</strong> ({s.points}) · {s.credits}cr
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="rounded-lg border border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
+            {sgpa.caveat}
+          </p>
+        </PremiumCard>
+      </section>
+
+      <div className="flex flex-wrap gap-2">
+        {SEM3.map((id) => {
+          const meta = subjectCatalog.find((s) => s.id === id);
+          const on = id === active;
           return (
-            <PremiumCard key={subj.subjectId} className="overflow-hidden p-0">
-              <button
-                onClick={() => setOpenSubject(open ? null : subj.subjectId)}
-                aria-expanded={open}
-                className="flex w-full items-center gap-4 p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">{subj.code}</span>
-                    <h2 className="truncate text-lg font-bold">{subj.name}</h2>
-                    {subj.hasLab && <FlaskConical className="h-4 w-4 text-muted-foreground" aria-label="Has lab" />}
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {subj.credits} credits · {subj.totalHours}h · {subj.scheme} · {subj.units.length} units
-                  </p>
-                </div>
-                <div className="w-28 shrink-0">
-                  <div className="mb-1 flex justify-between text-[11px] font-medium"><span>{sp.pct}%</span></div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                    <div className="h-1.5 rounded-full bg-primary transition-all" style={{ width: `${sp.pct}%` }} />
-                  </div>
-                </div>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {open && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                    <div className="space-y-2 border-t border-border/50 p-4">
-                      {subj.units.map((u) => {
-                        const uKey = `${subj.subjectId}-u${u.n}`;
-                        const uOpen = openUnit === uKey;
-                        const uDone = u.topics.filter((_, ti) => hydrated && checked[key(subj.subjectId, u.n, ti)]).length;
-                        return (
-                          <div key={u.n} className="rounded-xl border border-border/50 bg-background">
-                            <button
-                              onClick={() => setOpenUnit(uOpen ? null : uKey)}
-                              aria-expanded={uOpen}
-                              className="flex w-full items-center gap-3 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${uOpen ? "" : "-rotate-90"}`} />
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">{u.n}</span>
-                              <span className="flex-1 font-semibold">{u.title}</span>
-                              <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" /> {u.hours}h</span>
-                              <span className="text-xs tabular-nums text-muted-foreground">{uDone}/{u.topics.length}</span>
-                            </button>
-
-                            <AnimatePresence initial={false}>
-                              {uOpen && (
-                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                                  <div className="space-y-3 px-3 pb-3">
-                                    {/* Official checkable topics */}
-                                    <ul className="space-y-1">
-                                      {u.topics.map((t, ti) => {
-                                        const k = key(subj.subjectId, u.n, ti);
-                                        const on = hydrated && !!checked[k];
-                                        return (
-                                          <li key={ti}>
-                                            <button
-                                              onClick={() => toggle(k)}
-                                              className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-secondary/50"
-                                            >
-                                              {on ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}
-                                              <span className={on ? "text-muted-foreground line-through" : ""}>{t}</span>
-                                            </button>
-                                          </li>
-                                        );
-                                      })}
-                                    </ul>
-
-                                    {/* Deep-dive knowledge */}
-                                    <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3">
-                                      <p className="mb-1 flex items-center gap-1.5 text-xs font-bold text-blue-500"><Lightbulb className="h-3.5 w-3.5" /> Deep dive</p>
-                                      <ul className="ml-1 list-disc space-y-1 pl-4 text-xs text-muted-foreground marker:text-blue-500">
-                                        {u.deepDive.map((d, di) => <li key={di}>{d}</li>)}
-                                      </ul>
-                                    </div>
-
-                                    {/* Exam tips */}
-                                    <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
-                                      <p className="mb-1 flex items-center gap-1.5 text-xs font-bold text-orange-500"><Target className="h-3.5 w-3.5" /> Exam tips</p>
-                                      <ul className="ml-1 list-disc space-y-1 pl-4 text-xs text-muted-foreground marker:text-orange-500">
-                                        {u.examTips.map((e, ei) => <li key={ei}>{e}</li>)}
-                                      </ul>
-                                    </div>
-
-                                    <Link href={`/academic/subject/${subj.subjectId}`} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                                      <BookOpenCheck className="h-3.5 w-3.5" /> Open full subject
-                                    </Link>
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {getKimiPyqs(subj.subjectId).length > 0 && (
-                      <div className="border-t border-border/50 p-4">
-                        <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-500">
-                          <Lightbulb className="h-3.5 w-3.5" /> Kimi Question Bank — {getKimiPyqs(subj.subjectId).length} real RTU questions (2020–2026)
-                        </p>
-                        <ul className="space-y-1">
-                          {getKimiPyqs(subj.subjectId).map((q) => (
-                            <li key={q.id} className="flex items-start gap-2 text-xs">
-                              <span className="mt-0.5 shrink-0 rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                                Part {q.part} · {q.marks}m
-                              </span>
-                              <span>{q.question}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {getPyqPapers(subj.subjectId).length > 0 && (
-                      <div className="border-t border-border/50 p-4">
-                        <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                          <FileText className="h-3.5 w-3.5" /> Real RTU Past Papers
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {getPyqPapers(subj.subjectId).map((p) => (
-                            <a
-                              key={p.url}
-                              href={p.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border border-border/60 px-3 py-1 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary"
-                            >
-                              {p.session} <span className="text-muted-foreground">· {p.code}</span>
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          ))}
-                        </div>
-                        {getRealPyqs(subj.subjectId).length > 0 ? (
-                          <div className="mt-3 space-y-1.5">
-                            <p className="text-xs font-bold text-emerald-500">
-                              {getRealPyqs(subj.subjectId).length} real questions — OCR-extracted from the papers above
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {Object.entries(realPyqUnitFrequency(subj.subjectId))
-                                .sort((a, b) => b[1] - a[1])
-                                .map(([u, c]) => (
-                                  <span key={u} className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                                    Unit {u}: {c}× most-tested
-                                  </span>
-                                ))}
-                            </div>
-                            <ul className="space-y-1">
-                              {getRealPyqs(subj.subjectId).map((q) => (
-                                <li key={q.id} className="flex items-start gap-2 text-xs">
-                                  <span className="mt-0.5 shrink-0 rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                                    {q.year} · {q.marks}m · U{q.unitNumber}
-                                  </span>
-                                  <span>{q.question}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ) : (
-                          <p className="mt-2 text-[11px] text-muted-foreground">
-                            Opens the genuine RTU Online papers (scanned PDFs). Questions not yet transcribed for this subject.
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </PremiumCard>
+            <Link
+              key={id}
+              href={`/academic/syllabus?subject=${id}`}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
+                on
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              {meta?.shortName ?? id}
+            </Link>
           );
         })}
       </div>
+
+      {intel && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { label: "Topics", value: intel.totals.topics },
+              { label: "Study hours", value: intel.totals.studyHours },
+              { label: "PYQs", value: intel.totals.pyqs },
+              { label: "MCQs", value: intel.totals.mcqs },
+              { label: "Formulas", value: intel.totals.formulas },
+              { label: "Difficulty", value: `${intel.difficulty.toFixed(1)}/5` },
+            ].map((s) => (
+              <PremiumCard key={s.label} className="space-y-1 py-4 text-center">
+                <p className="text-2xl font-bold tabular-nums">{s.value}</p>
+                <p className="text-[11px] text-muted-foreground">{s.label}</p>
+              </PremiumCard>
+            ))}
+          </div>
+
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <TrendingUp className="h-5 w-5" /> Unit weightage — syllabus vs reality
+            </h2>
+            <PremiumCard className="space-y-3">
+              <p className="text-sm text-muted-foreground">{intel.note}</p>
+              {intel.units.map((u) => (
+                <div key={u.unit} className="flex items-center gap-3 text-sm">
+                  <span className="w-48 shrink-0 truncate text-muted-foreground">
+                    U{u.unit} · {u.title}
+                  </span>
+                  <div className="h-1.5 flex-1 rounded-full bg-secondary">
+                    <div
+                      className={`h-1.5 rounded-full ${u.atRisk ? "bg-red-500" : "bg-primary"}`}
+                      style={{ width: `${Math.min(100, Math.max(2, u.observedWeight || u.declaredWeight))}%` }}
+                    />
+                  </div>
+                  <span className="w-56 shrink-0 text-right tabular-nums text-[11px] text-muted-foreground">
+                    {Math.round(u.declaredWeight)}%→{Math.round(u.observedWeight)}%
+                    {Math.abs(u.drift) >= 8 && (
+                      <span className={u.drift > 0 ? "ml-1 text-amber-500" : "ml-1 text-sky-500"}>
+                        {u.drift > 0 ? "▲ hotter" : "▼ cooler"}
+                      </span>
+                    )}
+                    {u.mastery !== null && <> · you {Math.round(u.mastery * 100)}%</>}
+                    {u.atRisk && <span className="ml-1 text-red-500">at risk</span>}
+                  </span>
+                </div>
+              ))}
+            </PremiumCard>
+          </section>
+
+          {intel.predicted.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <FileQuestion className="h-5 w-5" /> Most likely questions
+              </h2>
+              <div className="space-y-2">
+                {intel.predicted.slice(0, 6).map((p, i) => (
+                  <PremiumCard key={i} className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                        {Math.round(p.likelihood * 100)}% likely
+                      </span>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+                        Unit {p.unit} · {p.marks} marks
+                      </span>
+                      {p.years.length >= 2 && (
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500">
+                          repeated {p.years.length}×
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium">{p.question}</p>
+                    <p className="text-xs text-muted-foreground">{p.reason}</p>
+                  </PremiumCard>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {intel.revision.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <Zap className="h-5 w-5" /> One-night revision — highest marks per minute
+              </h2>
+              <PremiumCard className="space-y-2">
+                <p className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  Ranked by marks-at-stake ÷ time, using unit weight, your mastery gap and topic importance.
+                </p>
+                {intel.revision.slice(0, 10).map((r, i) => (
+                  <div key={r.topicId} className="flex items-center gap-3 rounded-lg bg-background px-3 py-2 text-sm">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+                      {i + 1}
+                    </span>
+                    <span className="flex-1 truncate font-medium">{r.title}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      U{r.unit} · {r.minutes}m
+                      {r.mastery !== null && ` · you ${Math.round(r.mastery * 100)}%`}
+                    </span>
+                  </div>
+                ))}
+              </PremiumCard>
+            </section>
+          )}
+        </>
+      )}
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Full RTU syllabus</h2>
+        <SyllabusChecklist />
+      </section>
     </div>
   );
 }

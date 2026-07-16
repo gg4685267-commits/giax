@@ -95,3 +95,18 @@ export async function updateStudyPreferencesAction(patch: unknown) {
   revalidatePath("/academic/study-log");
   return res;
 }
+
+/* ------------------------- adaptive planner (v2) -------------------------- */
+
+export async function generateAdaptivePlanAction(
+  subjectIds: unknown,
+  days: unknown,
+  minutesPerDay: unknown,
+) {
+  await enforceRateLimit("compute", 60);
+  const ids = Array.from(new Set(z.array(id64).min(1).max(20).parse(subjectIds)));
+  const d = z.coerce.number().int().min(1).max(60).parse(days);
+  const m = z.coerce.number().int().min(15).max(600).parse(minutesPerDay);
+  const { generateAdaptivePlan } = await import("@/server/services/adaptive-planner");
+  return generateAdaptivePlan(ids, d, m);
+}

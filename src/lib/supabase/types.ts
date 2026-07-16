@@ -468,6 +468,42 @@ export type Database = {
         Update: { concept_id?: string; topic_id?: string; subject_id?: string; confidence?: number }
         Relationships: []
       }
+      attendance_records: {
+        Row: { id: string; user_id: string; subject_id: string; class_date: string; status: string; note: string | null; created_at: string }
+        Insert: { id?: string; user_id: string; subject_id: string; class_date: string; status: string; note?: string | null; created_at?: string }
+        Update: { id?: string; user_id?: string; subject_id?: string; class_date?: string; status?: string; note?: string | null; created_at?: string }
+        Relationships: []
+      }
+      attendance_config: {
+        Row: { user_id: string; subject_id: string; total_planned: number; required_percent: number }
+        Insert: { user_id: string; subject_id: string; total_planned?: number; required_percent?: number }
+        Update: { user_id?: string; subject_id?: string; total_planned?: number; required_percent?: number }
+        Relationships: []
+      }
+      semester_results: {
+        Row: {
+          id: string; user_id: string; semester: number; subject_id: string
+          subject_name: string | null; credits: number
+          internal_marks: number | null; internal_max: number
+          external_marks: number | null; external_max: number
+          created_at: string; updated_at: string
+        }
+        Insert: {
+          id?: string; user_id: string; semester: number; subject_id: string
+          subject_name?: string | null; credits?: number
+          internal_marks?: number | null; internal_max?: number
+          external_marks?: number | null; external_max?: number
+          created_at?: string; updated_at?: string
+        }
+        Update: {
+          id?: string; user_id?: string; semester?: number; subject_id?: string
+          subject_name?: string | null; credits?: number
+          internal_marks?: number | null; internal_max?: number
+          external_marks?: number | null; external_max?: number
+          created_at?: string; updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {

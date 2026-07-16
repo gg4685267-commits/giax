@@ -25,7 +25,7 @@ export default async function TopicPage({ params }: { params: Promise<{ id: stri
   const quizQuestions = (subject.quizBank || []).filter((q: QuizQuestion) => q.topicId === topic.id);
 
   return (
-    <TopicContent 
+    <TopicContent
       topic={topic}
       subject={subject}
       chapter={chapter}

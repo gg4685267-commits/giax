@@ -332,3 +332,175 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Premium dashboard surface (/academic).
+
+   Scoped to .dash-scope so the brief's near-black + violet palette never leaks
+   into the sidebar, top bar, or any other page — same containment contract as
+   .auth-scope. The global --primary (orange) and every other surface are left
+   exactly as they were. Rebuilding the global chrome (sidebar/top bar) is a
+   deliberate separate step, not done here.
+   ──────────────────────────────────────────────────────────────────────────── */
+.dash-scope {
+  --dash-bg: #07070a;
+  --dash-surface: #101116;
+  --dash-card: rgba(255, 255, 255, 0.04);
+  --dash-border: rgba(255, 255, 255, 0.08);
+  --dash-violet: #7c5cff;
+  --dash-violet-soft: rgba(124, 92, 255, 0.16);
+  --dash-amber: #ff9b3d;
+  --dash-text: #ffffff;
+  --dash-muted: #a5a5b0;
+  --dash-success: #00d67a;
+
+  position: relative;
+  background: var(--dash-bg);
+  color: var(--dash-text);
+  isolation: isolate;
+}
+
+/* Ambient star field — pure CSS, three static layers, no galaxy artwork. It is
+   below every card (z-index) and ignored by pointer + reduced-motion users. */
+.dash-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 70% 60%, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 40% 80%, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1.5px 1.5px at 85% 20%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 55% 15%, rgba(255, 255, 255, 0.25), transparent),
+    radial-gradient(1px 1px at 10% 65%, rgba(255, 255, 255, 0.3), transparent);
+  background-size: 100% 100%;
+  opacity: 0.6;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 30%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 30%, #000 40%, transparent 100%);
+}
+
+/* Warm bloom behind the globe — one soft orange semicircle, per the brief. */
+.dash-bloom {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 155, 61, 0.28), rgba(255, 155, 61, 0.06) 45%, transparent 70%);
+  filter: blur(30px);
+}
+
+/* Glass card. Backdrop blur + hairline border + layered shadow, no harsh edges. */
+.dash-card {
+  position: relative;
+  z-index: 1;
+  background: var(--dash-card);
+  border: 1px solid var(--dash-border);
+  border-radius: 24px;
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* Hover lift — springy scale + a touch more glow. Disabled under reduced-motion
+   by the global rule (transition-duration collapses). */
+.dash-lift {
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+.dash-lift:hover {
+  transform: translateY(-3px) scale(1.01);
+  border-color: rgba(124, 92, 255, 0.35);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 30px 70px -28px rgba(124, 92, 255, 0.35);
+}
+
+/* Cursor spotlight — a soft violet glow following the pointer, set via CSS vars
+   from JS. Sits above the stars, below the cards. */
+.dash-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(124, 92, 255, 0.1),
+    transparent 40%
+  );
+  transition: background 120ms ease-out;
+}
+
+@keyframes dash-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+.dash-breathe { animation: dash-breathe 4s ease-in-out infinite; }
+
+@keyframes dash-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.dash-orbit { animation: dash-orbit 40s linear infinite; }
+
+/* Pure-CSS globe — a dotted "surface" scrolling inside a shaded circle reads as
+   a slowly rotating sphere. No WebGL: it renders on every device, never pegs a
+   core, is trivially screenshottable, and the global reduced-motion rule stops
+   the spin for free. Self-contained (no textures the CSP would block). */
+.dash-globe {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 34% 28%, #17121f 0%, #0b0a12 52%, #070610 100%);
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.65),
+    inset 8px 6px 40px rgba(124, 92, 255, 0.12),
+    0 0 80px -14px rgba(124, 92, 255, 0.4);
+}
+.dash-globe::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background-image: radial-gradient(circle, rgba(167, 139, 250, 0.6) 1px, transparent 1.7px);
+  background-size: 15px 15px;
+  animation: dash-globe-spin 44s linear infinite;
+  mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 72%);
+}
+.dash-globe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.12), transparent 38%),
+    radial-gradient(circle at 72% 82%, rgba(0, 0, 0, 0.55), transparent 62%);
+}
+@keyframes dash-globe-spin {
+  from { background-position: 0 0; }
+  to { background-position: 180px 0; }
+}
+
+/* Thin orbital ring + a single satellite dot, kept faint per the brief. */
+.dash-orbit-ring {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transform: rotate3d(1, 0.4, 0, 74deg);
+}
+.dash-orbit-ring::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  height: 6px;
+  width: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--dash-amber);
+  box-shadow: 0 0 10px 2px rgba(255, 155, 61, 0.6);
+}
+.dash-orbit-spin { animation: dash-orbit 26s linear infinite; }

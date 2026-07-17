@@ -11,6 +11,7 @@ import {
 } from "@/lib/supabase/config";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { evaluatePassword } from "@/lib/auth/password";
+import type { BreachResult } from "@/lib/auth/pwned";
 
 /**
  * Five-step account creation.
@@ -201,6 +202,9 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uname, setUname] = useState<UsernameState>("idle");
+  // A breached password must not pass step 0. "unknown" (HIBP unreachable)
+  // deliberately does NOT block — the Edge Function is the authority.
+  const [breach, setBreach] = useState<BreachResult>({ status: "unknown" });
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const set = <K extends keyof Data>(k: K, v: Data[K]) => setD((p) => ({ ...p, [k]: v }));
@@ -255,7 +259,7 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
   const canAdvance = (() => {
     switch (step) {
       case 0:
-        return emailOk && pwVerdict.acceptable;
+        return emailOk && pwVerdict.acceptable && breach.status !== "breached";
       case 1:
         return d.fullName.trim().length >= 2 && (uname === "available" || d.username.trim() === "");
       case 2:
@@ -410,6 +414,7 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
             <PasswordStrength
               password={d.password}
               context={{ email: d.email, fullName: d.fullName, username: d.username, college: d.college }}
+              onBreachChange={setBreach}
             />
           </>
         )}

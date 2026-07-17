@@ -30,6 +30,11 @@ const PUBLIC_PREFIXES = [
   "/reset-password",
   "/auth", // /auth/callback, /auth/signout, /auth/confirm
   "/error",
+  // The password breach check runs while choosing a password — i.e. before any
+  // session exists. Gating it would redirect the check to /login and silently
+  // turn every verdict into "unknown". It only ever receives a 5-hex-character
+  // SHA-1 prefix (see src/app/api/pwned/[prefix]/route.ts).
+  "/api/pwned",
 ];
 
 function isPublicPath(pathname: string): boolean {

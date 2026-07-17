@@ -69,13 +69,6 @@ describe("password policy", () => {
     expect(v.warnings.some((w) => w.includes(String(MAX_LENGTH)))).toBe(true);
   });
 
-  it("reports the breach check honestly rather than implying one ran", () => {
-    expect(evaluatePassword("Vermilion-Cascade-7#Quartz").breachCheck).toBe("disabled");
-    expect(
-      evaluatePassword("Vermilion-Cascade-7#Quartz", {}, { breachProtectionEnabled: true }).breachCheck,
-    ).toBe("server");
-  });
-
   it("never claims a long crack time for a guessable password", () => {
     expect(evaluatePassword("P@ssw0rd123!").crackTime).toContain("guessing list");
     expect(evaluatePassword("123456789012").crackTime).toBe("instantly (it is on a guessing list)");

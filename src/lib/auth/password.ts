@@ -9,10 +9,10 @@
  *   - keyboard walks, runs, and single-character padding
  *
  * What it does NOT do is tell you whether a password has appeared in a real
- * breach corpus. That requires a k-anonymity lookup against HaveIBeenPwned,
- * which Supabase performs server-side when "Leaked password protection" is
- * enabled in Auth → Policies. This module reports that as an unknown rather
- * than implying a check it never ran — see `breachCheck` in PasswordVerdict.
+ * breach corpus: that needs a network round-trip, and this module is
+ * deliberately synchronous and pure so it can gate a submit button on every
+ * keystroke. The breach lookup lives in ./pwned.ts and is layered on top by the
+ * caller — see PasswordStrength, which merges the two verdicts.
  */
 
 export const MIN_LENGTH = 12;
@@ -77,11 +77,6 @@ export type PasswordVerdict = {
   acceptable: boolean;
   /** Human-readable reasons it is guessable. Empty when nothing was detected. */
   warnings: string[];
-  /**
-   * Honest status of the breach-corpus check, which this module cannot perform.
-   * "server" means Supabase will reject a breached password at signUp time.
-   */
-  breachCheck: "server" | "disabled";
   /** Rough offline-cracking estimate, for intuition rather than precision. */
   crackTime: string;
 };
@@ -224,11 +219,7 @@ function estimateCrackTime(pw: string, penalized: boolean): string {
   return "centuries";
 }
 
-export function evaluatePassword(
-  password: string,
-  ctx: PersonalContext = {},
-  opts: { breachProtectionEnabled?: boolean } = {},
-): PasswordVerdict {
+export function evaluatePassword(password: string, ctx: PersonalContext = {}): PasswordVerdict {
   const pw = password ?? "";
 
   const rules: PasswordRule[] = [
@@ -288,7 +279,6 @@ export function evaluatePassword(
     strength,
     acceptable,
     warnings,
-    breachCheck: opts.breachProtectionEnabled ? "server" : "disabled",
     crackTime: estimateCrackTime(pw, penalized),
   };
 }

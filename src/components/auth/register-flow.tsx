@@ -2,19 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Loader2,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  Check,
-  ArrowLeft,
-  ArrowRight,
-  MailCheck,
-  X,
-} from "lucide-react";
+import { Loader2, Eye, EyeOff, AlertCircle, Check, ArrowLeft, ArrowRight, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  isSupabaseConfigured,
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+} from "@/lib/supabase/config";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { evaluatePassword } from "@/lib/auth/password";
 
@@ -22,15 +16,25 @@ import { evaluatePassword } from "@/lib/auth/password";
  * Five-step account creation.
  *
  * ARCHITECTURE NOTE — read before changing the submit path.
- * With email confirmation enabled, supabase.auth.signUp() returns a user but NO
- * session. Without a session, RLS (correctly) rejects any write to profiles. So
- * a flow that collected five steps and then wrote to profiles at the end would
- * silently discard everything the student typed.
  *
- * Instead every answer is held in local state and submitted ONCE, as user
- * metadata on signUp. The public.handle_new_user() trigger maps that metadata
- * into public.profiles at user-creation time, which works whether confirmation
- * is on or off. Do not "simplify" this into a post-signup profile write.
+ * 1. Where the answers go. Account creation returns no session until the
+ *    account exists, and without a session RLS (correctly) rejects any write to
+ *    profiles. A flow that collected five steps and then wrote to profiles at
+ *    the end would silently discard everything the student typed. So every
+ *    answer is held in local state and submitted ONCE as user metadata, and
+ *    public.handle_new_user() maps that metadata into public.profiles at
+ *    user-creation time. Do not "simplify" this into a post-signup write.
+ *
+ * 2. Why not supabase.auth.signUp(). The project has mailer_autoconfirm = false
+ *    — a GoTrue platform setting the app cannot change from code — so signUp
+ *    mails a confirmation link and returns no session, which is exactly the
+ *    interruption this flow is meant not to have. The signup-direct Edge
+ *    Function instead calls the admin API with email_confirm: true, creating an
+ *    already-confirmed user and sending no mail. We then sign in normally, so
+ *    the student lands in the app straight from "Create account".
+ *
+ *    If "Confirm email" is ever switched back on in the dashboard, this path
+ *    keeps working: the account is created confirmed regardless.
  */
 
 type Data = {
@@ -196,7 +200,6 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
   const [reveal, setReveal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [confirmSent, setConfirmSent] = useState(false);
   const [uname, setUname] = useState<UsernameState>("idle");
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -274,48 +277,55 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
     setSubmitting(true);
     try {
       const supabase = createClient();
-      const { data, error } = await supabase.auth.signUp({
-        email: d.email.trim(),
-        password: d.password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-          // Mapped into public.profiles by handle_new_user(). See the note atop
-          // this file before changing the key names — the trigger reads these.
-          data: {
-            full_name: d.fullName.trim(),
-            preferred_name: d.preferredName.trim() || d.fullName.trim().split(/\s+/)[0] || "",
-            username: d.username.trim().toLowerCase(),
-            college: d.college.trim(),
-            degree: d.degree,
-            branch: d.branch,
-            semester: d.semester,
-            year: d.year,
-            roll_number: d.rollNumber.trim(),
-            learning_goals: d.learningGoals,
-            programming_languages: d.programmingLanguages,
-            interests: d.interests,
-            career_goal: d.careerGoal.trim(),
-            signup_step: "5",
-          },
+
+      // Keys here are read by handle_new_user() and allow-listed by the Edge
+      // Function; renaming one silently drops that answer.
+      const metadata = {
+        full_name: d.fullName.trim(),
+        preferred_name: d.preferredName.trim() || d.fullName.trim().split(/\s+/)[0] || "",
+        username: d.username.trim().toLowerCase(),
+        college: d.college.trim(),
+        degree: d.degree,
+        branch: d.branch,
+        semester: d.semester,
+        year: d.year,
+        roll_number: d.rollNumber.trim(),
+        learning_goals: d.learningGoals,
+        programming_languages: d.programmingLanguages,
+        interests: d.interests,
+        career_goal: d.careerGoal.trim(),
+        signup_step: "5",
+      };
+
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/signup-direct`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
         },
+        body: JSON.stringify({ email: d.email.trim(), password: d.password, metadata }),
       });
 
-      if (error) {
-        // Supabase performs the breach-corpus check server-side when leaked
-        // password protection is on; surface that verdict in its own words.
-        setError(
-          /pwned|leaked|compromised/i.test(error.message)
-            ? "That password has appeared in a known data breach. Choose a different one."
-            : /already registered|already been registered/i.test(error.message)
-              ? "An account already exists for that email. Try signing in instead."
-              : error.message,
-        );
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+
+      if (!res.ok || !body.ok) {
+        setError(body.error ?? "Could not create the account. Please try again.");
         setSubmitting(false);
         return;
       }
 
-      if (data.user && !data.session) {
-        setConfirmSent(true); // Confirmation required — no session yet, by design.
+      // The account is created already confirmed, so this signs in immediately
+      // and lands the student in the app — no inbox round-trip.
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: d.email.trim(),
+        password: d.password,
+      });
+
+      if (signInError) {
+        // The account exists; only the automatic sign-in failed. Say exactly
+        // that rather than implying the registration was lost.
+        setError("Your account was created, but signing you in failed. Try signing in from the login page.");
         setSubmitting(false);
         return;
       }
@@ -326,24 +336,6 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
       setError("Could not reach the sign-up service. Check your connection and try again.");
       setSubmitting(false);
     }
-  }
-
-  if (confirmSent) {
-    return (
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center">
-        <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[var(--auth-violet)]/15 text-[var(--auth-violet-lit)]">
-          <MailCheck className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <h2 className="text-lg font-semibold text-white">Confirm your email</h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#a29db4]">
-          We sent a link to <span className="font-medium text-white">{d.email}</span>. Open it and your account —
-          along with everything you just told us — is ready.
-        </p>
-        <p className="mt-4 text-xs text-[#8b849c]">
-          Nothing in your inbox after a minute? Check spam before requesting another.
-        </p>
-      </div>
-    );
   }
 
   return (
@@ -618,7 +610,10 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
             <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-white outline-none">
               Check this over
             </h2>
-            <p className="text-sm text-[#a29db4]">Everything here is editable later in Settings.</p>
+            <p className="text-sm text-[#a29db4]">
+              Create the account and you go straight in — no email to confirm. All of this stays editable in
+              Settings → Profile.
+            </p>
             <dl className="divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] text-sm">
               {[
                 ["Email", d.email],

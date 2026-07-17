@@ -39,6 +39,33 @@ export type Database = {
         }
         Relationships: []
       }
+      github_cache: {
+        Row: {
+          user_id: string
+          username: string
+          payload: Json
+          fetched_at: string
+          error: string | null
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          username: string
+          payload: Json
+          fetched_at?: string
+          error?: string | null
+          created_at?: string
+        }
+        Update: {
+          user_id?: string
+          username?: string
+          payload?: Json
+          fetched_at?: string
+          error?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           accent_color: string | null
@@ -54,13 +81,11 @@ export type Database = {
           graduation_year: number | null
           id: string
           locale: string
-          major: string | null
           onboarding_complete: boolean
           telemetry_flags: Json
           feature_flags: Json
           target_exam_date: string | null
           timezone: string
-          university: string | null
           updated_at: string
           week_start: string
           // Captured by the multi-step sign-up and mapped in by handle_new_user().
@@ -99,13 +124,11 @@ export type Database = {
           graduation_year?: number | null
           id: string
           locale?: string
-          major?: string | null
           onboarding_complete?: boolean
           telemetry_flags?: Json
           feature_flags?: Json
           target_exam_date?: string | null
           timezone?: string
-          university?: string | null
           updated_at?: string
           week_start?: string
           preferred_name?: string | null
@@ -143,13 +166,11 @@ export type Database = {
           graduation_year?: number | null
           id?: string
           locale?: string
-          major?: string | null
           onboarding_complete?: boolean
           telemetry_flags?: Json
           feature_flags?: Json
           target_exam_date?: string | null
           timezone?: string
-          university?: string | null
           updated_at?: string
           week_start?: string
           preferred_name?: string | null

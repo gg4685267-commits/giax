@@ -66,6 +66,111 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          id: string
+          user_id: string
+          endpoint: string
+          p256dh: string
+          auth: string
+          user_agent: string | null
+          created_at: string
+          last_used_at: string | null
+          failed_at: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          endpoint: string
+          p256dh: string
+          auth: string
+          user_agent?: string | null
+          created_at?: string
+          last_used_at?: string | null
+          failed_at?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          endpoint?: string
+          p256dh?: string
+          auth?: string
+          user_agent?: string | null
+          created_at?: string
+          last_used_at?: string | null
+          failed_at?: string | null
+        }
+        Relationships: []
+      }
+      notification_prefs: {
+        Row: {
+          user_id: string
+          attendance_push: boolean
+          attendance_sms: boolean
+          attendance_whatsapp: boolean
+          attendance_threshold: number
+          quiet_hours_start: number
+          quiet_hours_end: number
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          attendance_push?: boolean
+          attendance_sms?: boolean
+          attendance_whatsapp?: boolean
+          attendance_threshold?: number
+          quiet_hours_start?: number
+          quiet_hours_end?: number
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          attendance_push?: boolean
+          attendance_sms?: boolean
+          attendance_whatsapp?: boolean
+          attendance_threshold?: number
+          quiet_hours_start?: number
+          quiet_hours_end?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_log: {
+        Row: {
+          id: string
+          user_id: string
+          kind: string
+          channel: string
+          sent_on: string
+          status: string
+          detail: string | null
+          provider_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          kind: string
+          channel: string
+          sent_on?: string
+          status?: string
+          detail?: string | null
+          provider_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          kind?: string
+          channel?: string
+          sent_on?: string
+          status?: string
+          detail?: string | null
+          provider_id?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           accent_color: string | null
@@ -109,6 +214,7 @@ export type Database = {
           linkedin_url: string | null
           portfolio_url: string | null
           signup_step: number
+          phone_verified_at: string | null
         }
         Insert: {
           accent_color?: string | null
@@ -151,6 +257,7 @@ export type Database = {
           linkedin_url?: string | null
           portfolio_url?: string | null
           signup_step?: number
+          phone_verified_at?: string | null
         }
         Update: {
           accent_color?: string | null
@@ -193,6 +300,7 @@ export type Database = {
           linkedin_url?: string | null
           portfolio_url?: string | null
           signup_step?: number
+          phone_verified_at?: string | null
         }
         Relationships: []
       }
@@ -589,6 +697,13 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      dispatch_scan: { Args: Record<PropertyKey, never>; Returns: Json }
+      dispatch_claim: { Args: { p_user: string; p_kind: string; p_channel: string }; Returns: string | null }
+      dispatch_finish: {
+        Args: { p_id: string; p_status: string; p_detail?: string | null; p_provider_id?: string | null }
+        Returns: undefined
+      }
+      dispatch_mark_sub_failed: { Args: { p_id: string }; Returns: undefined }
       delete_current_user: { Args: Record<PropertyKey, never>; Returns: undefined }
       /** Handle availability for the sign-up form; callable while anonymous. */
       username_available: { Args: { candidate: string }; Returns: boolean }

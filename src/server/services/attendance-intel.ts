@@ -73,36 +73,42 @@ function budgetAndRecovery(attended: number, held: number, requiredPct: number) 
   return { bunkBudget, recoveryNeeded };
 }
 
-export async function getAttendanceIntel(): Promise<AttendanceIntel> {
-  const empty: AttendanceIntel = {
-    subjects: [],
-    overall: { held: 0, attended: 0, percent: 0, eligible: true },
-    atRisk: [],
-    worstWeekday: null,
-    currentStreak: 0,
-    totalRecords: 0,
-    hasData: false,
-  };
+export const EMPTY_ATTENDANCE_INTEL: AttendanceIntel = {
+  subjects: [],
+  overall: { held: 0, attended: 0, percent: 0, eligible: true },
+  atRisk: [],
+  worstWeekday: null,
+  currentStreak: 0,
+  totalRecords: 0,
+  hasData: false,
+};
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return empty;
+/** Rows as stored, newest first — the only input this computation needs. */
+export type AttendanceRow = { subject_id: string; class_date: string; status: string };
+export type AttendanceConfigRow = {
+  subject_id: string;
+  total_planned: number | null;
+  required_percent: number | null;
+};
 
-  const [{ data: records }, { data: config }] = await Promise.all([
-    supabase
-      .from("attendance_records")
-      .select("subject_id, class_date, status")
-      .order("class_date", { ascending: false })
-      .limit(3000),
-    supabase.from("attendance_config").select("subject_id, total_planned, required_percent"),
-  ]);
+/**
+ * The whole attendance computation, as a pure function.
+ *
+ * Split out from the fetch deliberately. The signed-in page reads rows through
+ * RLS with the student's own session, while the reminder dispatcher reads them
+ * for one user with the service role — but both must reach the SAME numbers. A
+ * second implementation for the cron path would drift, and the first sign would
+ * be a reminder quoting a percentage the page disagrees with.
+ *
+ * Being pure also makes it directly testable without a database.
+ */
+export function computeAttendanceIntel(
+  rows: AttendanceRow[],
+  config: AttendanceConfigRow[],
+): AttendanceIntel {
+  if (rows.length === 0) return EMPTY_ATTENDANCE_INTEL;
 
-  const rows = records ?? [];
-  if (rows.length === 0) return empty;
-
-  const cfg = new Map((config ?? []).map((c) => [c.subject_id, c]));
+  const cfg = new Map(config.map((c) => [c.subject_id, c]));
 
   // ---- per subject ----
   const bySubject = new Map<string, typeof rows>();
@@ -205,6 +211,26 @@ export async function getAttendanceIntel(): Promise<AttendanceIntel> {
     totalRecords: rows.length,
     hasData: true,
   };
+}
+
+/** The signed-in student's own attendance. RLS scopes the rows to them. */
+export async function getAttendanceIntel(): Promise<AttendanceIntel> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return EMPTY_ATTENDANCE_INTEL;
+
+  const [{ data: records }, { data: config }] = await Promise.all([
+    supabase
+      .from("attendance_records")
+      .select("subject_id, class_date, status")
+      .order("class_date", { ascending: false })
+      .limit(3000),
+    supabase.from("attendance_config").select("subject_id, total_planned, required_percent"),
+  ]);
+
+  return computeAttendanceIntel(records ?? [], config ?? []);
 }
 
 /* --------------------------------- writes --------------------------------- */

@@ -35,6 +35,10 @@ const PUBLIC_PREFIXES = [
   // turn every verdict into "unknown". It only ever receives a 5-hex-character
   // SHA-1 prefix (see src/app/api/pwned/[prefix]/route.ts).
   "/api/pwned",
+  // The reminder dispatcher is called by pg_cron, which has no session. It is
+  // not unguarded: it forwards an x-dispatch-secret header that Postgres checks
+  // against Vault, so an unauthenticated POST simply gets nothing back.
+  "/api/notifications/dispatch",
 ];
 
 function isPublicPath(pathname: string): boolean {
@@ -145,7 +149,11 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml).*)",
+      // sw.js MUST be excluded. The auth gate would answer the service-worker
+      // fetch with a 307 to /login, registration would fail against an HTML
+      // body, and push would be dead while every build stayed green.
+      source:
+        "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml|sw.js|icon-192.png).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

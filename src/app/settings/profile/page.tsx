@@ -3,9 +3,12 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { ProfileForm, type ProfileFormData } from "./profile-form";
 import { ProfileCompletionRing } from "@/components/settings/profile-completion-ring";
 import { GitHubDashboard } from "@/components/settings/github-dashboard";
+import { PhoneVerify } from "@/components/settings/phone-verify";
+import { EmailSignInLink } from "@/components/settings/email-signin-link";
 import { getGitHubIntel, type GitHubState } from "@/server/services/github-intel";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isTwilioConfigured } from "@/server/notifications/twilio";
 
 export const metadata = { title: "Profile · GIAx" };
 
@@ -27,7 +30,7 @@ const COMPLETION_FIELDS: { key: string; label: string }[] = [
 ];
 
 const SELECT =
-  "full_name, preferred_name, username, phone, country_code, college, degree, branch, " +
+  "full_name, preferred_name, username, phone, phone_verified_at, country_code, college, degree, branch, " +
   "semester, year, roll_number, student_id, graduation_year, gpa, career_goal, " +
   "github_username, linkedin_url, portfolio_url, learning_goals, programming_languages, " +
   "skills, interests, avatar_url";
@@ -39,6 +42,9 @@ export default async function ProfilePage() {
   let missing: { label: string }[] = [];
   let github: GitHubState = { status: "no-username" };
   let signedIn = false;
+  let phone: string | null = null;
+  let phoneVerified = false;
+  const twilioReady = isTwilioConfigured();
 
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
@@ -90,6 +96,9 @@ export default async function ProfilePage() {
           const v = r[f.key];
           return v === null || v === undefined || v === "";
         }).map(({ label }) => ({ label }));
+
+        phone = (r.phone as string | null) ?? null;
+        phoneVerified = Boolean(r.phone_verified_at);
       }
 
       github = await getGitHubIntel();
@@ -143,6 +152,25 @@ export default async function ProfilePage() {
         </CardHeader>
         <CardContent>
           <ProfileForm initialData={profile} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Verify your identity</CardTitle>
+          <CardDescription>Confirm your phone by one-time code, or sign in without a password by email.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div>
+            <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Phone (mobile OTP)</h3>
+            <PhoneVerify phone={phone} verified={phoneVerified} configured={twilioReady} />
+          </div>
+          {email && (
+            <div className="border-t border-border/60 pt-6">
+              <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Email</h3>
+              <EmailSignInLink email={email} />
+            </div>
+          )}
         </CardContent>
       </Card>
 

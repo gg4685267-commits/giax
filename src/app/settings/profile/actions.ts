@@ -108,20 +108,29 @@ export async function updateProfile(data: FormData) {
   }
   const p = parsed.data;
 
+  // Read the current row once, for two checks below.
+  const { data: current } = await supabase
+    .from("profiles")
+    .select("username, phone, phone_verified_at")
+    .eq("id", user.id)
+    .maybeSingle();
+
   // username is UNIQUE: claiming a taken handle would surface as a raw Postgres
   // error, so it is checked first and reported in the form's own words.
   if (p.username) {
     const { data: available } = await supabase.rpc("username_available", { candidate: p.username });
-    const { data: current } = await supabase
-      .from("profiles")
-      .select("username")
-      .eq("id", user.id)
-      .maybeSingle();
     const unchanged = (current?.username ?? "").toLowerCase() === p.username;
     if (!available && !unchanged) {
       return { success: false, error: `The username @${p.username} is not available.` };
     }
   }
+
+  // A verification proves ONE number belongs to the student. Change the number
+  // and that proof no longer holds — leaving phone_verified_at set would mean
+  // GIAx believed a different phone was verified. Clear it whenever the number
+  // changes, so re-verification is required.
+  const phoneChanged = (current?.phone ?? null) !== (p.phone ?? null);
+  const phoneVerifiedAt = phoneChanged ? null : (current?.phone_verified_at ?? null);
 
   // RLS guarantees a user can only upsert their OWN row (auth.uid() = id).
   const { error } = await supabase.from("profiles").upsert(
@@ -132,6 +141,7 @@ export async function updateProfile(data: FormData) {
       preferred_name: p.preferredName,
       username: p.username,
       phone: p.phone,
+      phone_verified_at: phoneVerifiedAt,
       country_code: p.countryCode,
       college: p.college,
       degree: p.degree,

@@ -27,12 +27,20 @@ export function EmailAuthForm({ next = "/academic" }: { next?: string }) {
 
   // "Remember me" stores the ADDRESS only, never the password. Session lifetime
   // itself is governed by Supabase's refresh token, not by this checkbox.
+  //
+  // Seeding this from localStorage in a lazy useState initialiser would be the
+  // usual way to dodge the effect — but the page is server-rendered, the server
+  // has no localStorage, and the two passes would then disagree about the input's
+  // value, producing a hydration mismatch. Reading after mount is correct here;
+  // the single extra render it costs is the price of that correctness.
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(REMEMBER_KEY);
       if (saved) {
+        /* eslint-disable react-hooks/set-state-in-effect -- see note above */
         setEmail(saved);
         setRemember(true);
+        /* eslint-enable react-hooks/set-state-in-effect */
       }
     } catch {
       // A blocked localStorage must not break sign-in.

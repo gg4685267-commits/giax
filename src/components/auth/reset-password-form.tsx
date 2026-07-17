@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { evaluatePassword } from "@/lib/auth/password";
-import type { BreachResult } from "@/lib/auth/pwned";
+import { usePwnedCheck } from "@/lib/auth/use-pwned-check";
 
 /**
  * Sets a new password from a recovery link.
@@ -24,9 +24,8 @@ export function ResetPasswordForm() {
   const [reveal, setReveal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [breach, setBreach] = useState<BreachResult>({ status: "unknown" });
-
   const verdict = evaluatePassword(password);
+  const { result: breach, checking: breachChecking } = usePwnedCheck(password, verdict.acceptable);
   const matches = confirm.length > 0 && password === confirm;
   const canSubmit = verdict.acceptable && matches && breach.status !== "breached" && !loading;
 
@@ -102,7 +101,7 @@ export function ResetPasswordForm() {
         </div>
       </div>
 
-      <PasswordStrength password={password} onBreachChange={setBreach} />
+      <PasswordStrength password={password} breach={breach} checking={breachChecking} />
 
       <div className="space-y-1.5">
         <label htmlFor="confirm" className="block text-[13px] font-medium text-[#c9c4d6]">

@@ -11,7 +11,7 @@ import {
 } from "@/lib/supabase/config";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { evaluatePassword } from "@/lib/auth/password";
-import type { BreachResult } from "@/lib/auth/pwned";
+import { usePwnedCheck } from "@/lib/auth/use-pwned-check";
 
 /**
  * Five-step account creation.
@@ -202,9 +202,6 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uname, setUname] = useState<UsernameState>("idle");
-  // A breached password must not pass step 0. "unknown" (HIBP unreachable)
-  // deliberately does NOT block — the Edge Function is the authority.
-  const [breach, setBreach] = useState<BreachResult>({ status: "unknown" });
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const set = <K extends keyof Data>(k: K, v: Data[K]) => setD((p) => ({ ...p, [k]: v }));
@@ -253,6 +250,11 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
     username: d.username,
     college: d.college,
   });
+
+  // Only look up a password that already clears the local rules. A breach hit
+  // blocks step 0; "unknown" (HIBP unreachable) deliberately does NOT — the
+  // Edge Function runs the same check and is the authority.
+  const { result: breach, checking: breachChecking } = usePwnedCheck(d.password, pwVerdict.acceptable);
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim());
 
@@ -414,7 +416,8 @@ export function RegisterFlow({ next = "/academic" }: { next?: string }) {
             <PasswordStrength
               password={d.password}
               context={{ email: d.email, fullName: d.fullName, username: d.username, college: d.college }}
-              onBreachChange={setBreach}
+              breach={breach}
+              checking={breachChecking}
             />
           </>
         )}

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Check, X, AlertTriangle, ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
 import { evaluatePassword, STRENGTH_META, type PersonalContext } from "@/lib/auth/password";
-import { checkPwned, type BreachResult } from "@/lib/auth/pwned";
+import type { BreachResult } from "@/lib/auth/pwned";
 
 /**
  * Live password feedback.
@@ -14,52 +13,23 @@ import { checkPwned, type BreachResult } from "@/lib/auth/pwned";
  * satisfy every rule, look excellent, and still be worthless because it is
  * already in a wordlist somebody is spraying.
  *
- * `onBreachChange` lets the parent form fold the async result into its own
- * gating, so a breached password cannot be submitted.
+ * The breach verdict is OWNED BY THE PARENT (via usePwnedCheck) and passed in,
+ * because the parent must gate its submit button on the same answer. Running the
+ * hook here as well would fire two lookups for one password.
  */
 export function PasswordStrength({
   password,
   context,
-  onBreachChange,
+  breach = { status: "unknown" },
+  checking = false,
 }: {
   password: string;
   context?: PersonalContext;
-  onBreachChange?: (r: BreachResult) => void;
+  breach?: BreachResult;
+  checking?: boolean;
 }) {
   const v = evaluatePassword(password, context);
   const meta = STRENGTH_META[v.strength];
-
-  const [breach, setBreach] = useState<BreachResult>({ status: "unknown" });
-  const [checking, setChecking] = useState(false);
-
-  useEffect(() => {
-    // Don't spend a lookup on a password that is already refused on its own
-    // merits, and don't fire on every keystroke.
-    if (!password || !v.acceptable) {
-      setBreach({ status: "unknown" });
-      setChecking(false);
-      onBreachChange?.({ status: "unknown" });
-      return;
-    }
-
-    const ac = new AbortController();
-    setChecking(true);
-    const t = setTimeout(async () => {
-      const r = await checkPwned(password, { signal: ac.signal });
-      if (ac.signal.aborted) return;
-      setBreach(r);
-      setChecking(false);
-      onBreachChange?.(r);
-    }, 600);
-
-    return () => {
-      ac.abort();
-      clearTimeout(t);
-    };
-    // onBreachChange is intentionally excluded: callers pass an inline closure,
-    // which would re-fire this effect on every parent render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [password, v.acceptable]);
 
   if (!password) {
     return (

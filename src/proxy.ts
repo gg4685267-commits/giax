@@ -153,7 +153,7 @@ export const config = {
       // fetch with a 307 to /login, registration would fail against an HTML
       // body, and push would be dead while every build stayed green.
       source:
-        "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml|sw.js|icon-192.png).*)",
+        "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml|sw.js|icon-192.png|earth-hologram).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

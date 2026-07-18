@@ -159,7 +159,7 @@ export async function generateAdaptivePlan(
 
   if (!personalised) {
     notes.push(
-      "No mastery data yet, so this is weighted by marks-at-stake only. Take a mock test and the plan becomes personal.",
+      "No mastery data yet, so this is weighted by marks-at-stake only. Test Myself and the plan becomes personal.",
     );
   }
   if (chrono.enoughData) {

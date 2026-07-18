@@ -165,7 +165,7 @@ export function EmailAuthForm({ next = "/academic" }: { next?: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--auth-violet)] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_28px_-8px_rgba(139,92,246,0.7)] transition-all hover:bg-[#7c4ff0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--auth-bg)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]"
+        className="neural-ignite flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--auth-violet)] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_28px_-8px_rgba(139,92,246,0.7)] transition-all hover:bg-[#7c4ff0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--auth-bg)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]"
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {loading ? "Signing in…" : "Sign in"}

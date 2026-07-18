@@ -65,7 +65,7 @@ export default async function QuizHistoryPage() {
 
       {attempts.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
-          No quiz attempts recorded yet. Take a mock test to start your history.
+          No quiz attempts recorded yet. Test Myself to start your history.
         </p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border/60">

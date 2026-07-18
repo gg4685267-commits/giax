@@ -13,7 +13,7 @@ export function AnimatedCounter({
   value,
   decimals = 0,
   suffix = "",
-  durationMs = 900,
+  durationMs = 1500,
 }: {
   value: number;
   decimals?: number;
@@ -61,6 +61,14 @@ export function AnimatedCounter({
     io.observe(node);
     return () => io.disconnect();
   }, [value, durationMs]);
+
+  if (value === 0) {
+    return (
+      <span className="dash-breathe opacity-50 tabular-nums">
+        --{suffix}
+      </span>
+    );
+  }
 
   return (
     <span ref={ref} className="tabular-nums">

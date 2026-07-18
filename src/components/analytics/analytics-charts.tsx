@@ -136,7 +136,7 @@ export function AnalyticsCharts({
         title="Accuracy trend"
         subtitle="Weekly correctness across every answer you've given"
         empty={!hasAnswerData || accuracyTrend.length === 0}
-        emptyHint="No answers recorded yet. Take a mock test — each answer feeds this."
+        emptyHint="No answers recorded yet. Test Myself — each answer feeds this."
       >
         {mounted ? <ReactECharts option={accuracyOption} style={{ height: "100%", width: "100%" }} /> : skeleton}
       </Frame>

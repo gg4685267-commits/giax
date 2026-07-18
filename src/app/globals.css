@@ -30,13 +30,20 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Must point at the next/font variable set on <html> by layout.tsx. This read
-     "var(--font-sans)" — a self-reference, which resolves to nothing and made
-     `font-family: var(--font-sans), Arial…` invalid, so every page fell back to
-     the browser's default serif despite Geist being loaded on each request. */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  /* ── TYPOGRAPHY ──────────────────────────────────────────────────────────
+     Three font families, each with a precise role:
+       --font-sans:    Inter     — body, UI, labels, nav
+       --font-display: Playfair  — display serif, student name in hero ONLY
+       --font-mono:    JetBrains Mono — stats numbers, code, formulas
+
+     All three are loaded by layout.tsx via next/font/google and exposed as
+     CSS variables on <html>. The @theme inline block below maps them so
+     Tailwind utilities (font-sans, font-display, font-mono) work as expected.
+     ───────────────────────────────────────────────────────────────────────── */
+  --font-sans:    var(--font-inter),    ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-mono:    var(--font-mono),     "Fira Code", "Cascadia Code", Consolas, monospace;
+  --font-heading: var(--font-inter),    ui-sans-serif, -apple-system, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -109,12 +116,14 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
 }
 
 @layer base {
   * {
     border-color: var(--border);
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
   body {
     background-color: var(--background);
@@ -126,71 +135,92 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #f97316;
-  --primary-foreground: #ffffff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* ── Light mode (app is dark-first; these are fallback / system preference) ── */
+  --background: #F7F7F7;
+  --foreground: #0A0A0F;
+  --card: #FFFFFF;
+  --card-foreground: #0A0A0F;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A0A0F;
+  --primary: #F5A623;           /* warm amber gold */
+  --primary-foreground: #0A0A0F;
+  --secondary: #F0F0F5;
+  --secondary-foreground: #12121A;
+  --muted: #F0F0F5;
+  --muted-foreground: #6B7280;
+  --accent: #F0F0F5;
+  --accent-foreground: #4ECDC4; /* electric teal */
+  --destructive: #E74C3C;       /* muted coral */
+  --border: rgba(10,10,15,0.12);
+  --input: rgba(10,10,15,0.08);
+  --ring: #F5A623;
+  --chart-1: #F5A623;
+  --chart-2: #4ECDC4;
+  --chart-3: #9B59B6;
+  --chart-4: #2ECC71;
+  --chart-5: #E67E22;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #0A0A0F;
+  --sidebar-primary: #F5A623;
+  --sidebar-primary-foreground: #0A0A0F;
+  --sidebar-accent: #F0F0F5;
+  --sidebar-accent-foreground: #4ECDC4;
+  --sidebar-border: rgba(10,10,15,0.08);
+  --sidebar-ring: #F5A623;
 }
 
 .dark {
-  --background: oklch(0.155 0.008 45);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #f97316;
-  --primary-foreground: #ffffff;
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* ════════════════════════════════════════════════════════════════
+     BACKGROUND HIERARCHY
+     Deepest:   #0A0A0F  warm charcoal (not cold black)
+     Surface:   #12121A  cards & panels
+     Elevated:  #1A1A24  hover states, modals, popovers
+     ════════════════════════════════════════════════════════════════ */
+  --background:               #0A0A0F;
+  --foreground:               #E0E0E0;   /* primary text — soft, not pure white */
+  --card:                     #12121A;   /* surface layer */
+  --card-foreground:          #E0E0E0;
+  --popover:                  #1A1A24;   /* elevated layer */
+  --popover-foreground:       #E0E0E0;
+
+  /* ── ACCENT SYSTEM ───────────────────────────────────────────── */
+  --primary:                  #F5A623;   /* amber gold — achievement / energy */
+  --primary-foreground:       #0A0A0F;
+
+  --secondary:                #1A1A24;   /* elevated surface for secondary contexts */
+  --secondary-foreground:     #E0E0E0;
+
+  --muted:                    #12121A;
+  --muted-foreground:         #9CA3AF;   /* secondary text */
+
+  --accent:                   #1A1A24;   /* used for interactive hover surfaces */
+  --accent-foreground:        #4ECDC4;   /* electric teal — AI / intelligence */
+
+  /* ── STATUS ──────────────────────────────────────────────────── */
+  --destructive:              #E74C3C;   /* muted coral — critical / danger */
+
+  /* ── BORDERS ─────────────────────────────────────────────────── */
+  --border:                   rgba(255,255,255,0.06);   /* border-subtle */
+  --input:                    rgba(255,255,255,0.08);
+  --ring:                     #F5A623;   /* amber focus ring */
+
+  /* ── CHARTS ──────────────────────────────────────────────────── */
+  --chart-1:                  #F5A623;
+  --chart-2:                  #4ECDC4;
+  --chart-3:                  #9B59B6;
+  --chart-4:                  #2ECC71;
+  --chart-5:                  #E67E22;
+
+  /* ── SIDEBAR ─────────────────────────────────────────────────── */
+  --sidebar:                  #12121A;   /* surface layer */
+  --sidebar-foreground:       #E0E0E0;
+  --sidebar-primary:          #F5A623;
+  --sidebar-primary-foreground: #0A0A0F;
+  --sidebar-accent:           #1A1A24;
+  --sidebar-accent-foreground: #4ECDC4;
+  --sidebar-border:           rgba(255,255,255,0.06);
+  --sidebar-ring:             #F5A623;
 }
 
 @layer utilities {
@@ -199,14 +229,318 @@
     @apply bg-background border border-border;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   GIAx TYPE SCALE
+
+   Design spec:
+     Hero greeting:   48px / 300 / -0.02em  — "Welcome back," (Inter Light)
+     Hero name:       56px / 700 / serif     — "Gautam" (Playfair Display)
+     Subtitle:        18px / 400 / lh 1.6   — body copy beneath hero
+     Section headers: 14px / 600 / uppercase / +0.1em   — card/group labels
+     Stats numbers:   36px / 700 / tabular   — metrics, counters (JetBrains Mono)
+     Stats labels:    12px / 500 / uppercase / +0.05em  — metric labels
+     Body:            15px / 400 / lh 1.6   — general UI copy
+     Caption:         13px / 400 / #6B7280  — helper text, footnotes
+
+   RULE: Never use #FFFFFF for text. Always #F7F7F7 (soft ivory) or below.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Raw scale tokens */
+  --type-hero-greeting-size:    48px;
+  --type-hero-greeting-weight:  300;
+  --type-hero-greeting-tracking: -0.02em;
+
+  --type-hero-name-size:        56px;
+  --type-hero-name-weight:      700;
+
+  --type-subtitle-size:         18px;
+  --type-subtitle-lh:           1.6;
+
+  --type-section-header-size:   14px;
+  --type-section-header-weight: 600;
+  --type-section-header-tracking: 0.1em;
+
+  --type-stats-size:            36px;
+  --type-stats-weight:          700;
+
+  --type-stats-label-size:      12px;
+  --type-stats-label-weight:    500;
+  --type-stats-label-tracking:  0.05em;
+
+  --type-body-size:             15px;
+  --type-body-lh:               1.6;
+
+  --type-caption-size:          13px;
+  --type-caption-color:         #6B7280;
+
+  /* ════════════════════════════════════════════════════════════════
+     SPACING SYSTEM — 8px base grid
+     All spacing values are multiples of 8px (or 4px for xs).
+     Use these tokens instead of arbitrary pixel values.
+     ════════════════════════════════════════════════════════════════ */
+  --space-xs:   4px;    /* 0.5 × base  — tight insets, icon gaps     */
+  --space-sm:   8px;    /* 1  × base   — compact padding, small gaps  */
+  --space-md:   16px;   /* 2  × base   — standard padding             */
+  --space-lg:   24px;   /* 3  × base   — card padding, section gaps   */
+  --space-xl:   32px;   /* 4  × base   — large section spacing        */
+  --space-2xl:  48px;   /* 6  × base   — hero section gaps            */
+  --space-3xl:  64px;   /* 8  × base   — page-level breathing room    */
+
+  /* ════════════════════════════════════════════════════════════════
+     GRID SYSTEM — 12-column, 24px gutter
+     Layout containers use these for consistent alignment.
+     ════════════════════════════════════════════════════════════════ */
+  --grid-columns:       12;
+  --grid-gutter:        24px;      /* matches --space-lg */
+  --grid-max-width:     1400px;    /* max content width  */
+  --sidebar-width:      260px;     /* expanded           */
+  --sidebar-collapsed:  72px;      /* icon-only rail     */
+  --header-height:      64px;
+
+  /* ════════════════════════════════════════════════════════════════
+     Z-INDEX HIERARCHY
+     Every layer lives at a predictable z-level. Never use ad-hoc
+     z-index values outside of this table.
+
+     z-0:   Deep background  (ambient graphs, star fields)
+     z-10:  Surface bg       (page body background elements)
+     z-20:  Cards & panels   (dash-card, glass-card)
+     z-30:  Floating elements (header, tooltips, dropdowns)
+     z-40:  Modals / overlays (sidebar, drawer, dialog)
+     z-50:  Toasts / alerts  (critical, always on top)
+     ════════════════════════════════════════════════════════════════ */
+  --z-deep:     0;
+  --z-surface:  10;
+  --z-card:     20;
+  --z-float:    30;
+  --z-modal:    40;
+  --z-toast:    50;
+
+  /* ════════════════════════════════════════════════════════════════
+     ANIMATION SYSTEM
+     Easing library, duration scale, and stagger patterns.
+     ════════════════════════════════════════════════════════════════ */
+  
+  /* Easing Library */
+  --ease-smooth:   cubic-bezier(0.4, 0, 0.2, 1);    /* default transitions */
+  --ease-bounce:   cubic-bezier(0.34, 1.56, 0.64, 1); /* celebratory moments */
+  --ease-dramatic: cubic-bezier(0.87, 0, 0.13, 1);  /* page transitions */
+  /* CSS approx for spring(mass: 1, stiffness: 100, damping: 15) */
+  --ease-spring:   linear(0, 0.063, 0.233 2.5%, 0.818 6.5%, 1.096, 1.258, 1.341 12.3%, 1.365 13.5%, 1.353 14.9%, 1.252 17.8%, 1.054 21.6%, 0.941 24%, 0.866 26.5%, 0.835 28.5%, 0.833 30.5%, 0.866 33.3%, 1.01 40.5%, 1.066 44.5%, 1.077 47.8%, 1.062 51.5%, 0.978 60.5%, 0.97 63.5%, 0.976 67.5%, 1.011 77%, 1.012 80%, 1.006 84.5%, 0.997 94%, 1); /* interactive elements */
+
+  /* Duration Scale */
+  --duration-instant: 50ms;   /* hover color change */
+  --duration-fast:    150ms;  /* button states, toggles */
+  --duration-normal:  300ms;  /* card hover, sidebar expand */
+  --duration-slow:    500ms;  /* page transitions, modal open */
+  --duration-dramatic: 800ms; /* hero entrance, achievement unlock */
+
+  /* Stagger Patterns */
+  --stagger-cards:    80ms;   /* delay between cards */
+  --stagger-sidebar:  30ms;   /* delay between sidebar items */
+  --stagger-stats:    120ms;  /* delay between stats numbers */
+}
+
+/* ── Semantic type utilities ────────────────────────────────────────── */
+
+/* Hero greeting line: "Welcome back," */
+.text-hero-greeting {
+  font-family: var(--font-sans);
+  font-size: var(--type-hero-greeting-size);
+  font-weight: var(--type-hero-greeting-weight);
+  letter-spacing: var(--type-hero-greeting-tracking);
+  line-height: 1.05;
+  color: #F7F7F7;
+}
+@media (max-width: 768px) {
+  .text-hero-greeting { font-size: 36px; }
+}
+
+/* Hero name: "Gautam" — Playfair Display, gradient fill */
+.text-hero-name {
+  font-family: var(--font-display);
+  font-size: var(--type-hero-name-size);
+  font-weight: var(--type-hero-name-weight);
+  letter-spacing: -0.01em;
+  line-height: 1.0;
+  background: linear-gradient(135deg, #F5A623 0%, #E74C3C 50%, #9B59B6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@media (max-width: 768px) {
+  .text-hero-name { font-size: 40px; }
+}
+
+/* Subtitle: one-liner beneath hero */
+.text-subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--type-subtitle-size);
+  font-weight: 400;
+  line-height: var(--type-subtitle-lh);
+  color: #9CA3AF;
+}
+
+/* Section headers: "LEARN", "PRACTICE", card group labels */
+.text-section-header {
+  font-family: var(--font-sans);
+  font-size: var(--type-section-header-size);
+  font-weight: var(--type-section-header-weight);
+  letter-spacing: var(--type-section-header-tracking);
+  text-transform: uppercase;
+  color: #6B7280;
+}
+
+/* Stats numbers: metric counters */
+.text-stats {
+  font-family: var(--font-mono);
+  font-size: var(--type-stats-size);
+  font-weight: var(--type-stats-weight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: #F7F7F7;
+  line-height: 1;
+}
+
+/* Stats labels: metric labels above/below the number */
+.text-stats-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-stats-label-size);
+  font-weight: var(--type-stats-label-weight);
+  letter-spacing: var(--type-stats-label-tracking);
+  text-transform: uppercase;
+  color: #9CA3AF;
+}
+
+/* Body copy */
+.text-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  font-weight: 400;
+  line-height: var(--type-body-lh);
+  color: #E0E0E0;
+}
+
+/* Caption / helper text */
+.text-caption {
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+  font-weight: 400;
+  color: var(--type-caption-color);
+  line-height: 1.5;
+}
+
 /* ============================================================= */
-/*  GIAx design system — MINIMAL                                 */
-/*  Flat surfaces, hairline borders, no blur/gradient/motion.    */
-/*  Hierarchy comes from spacing + type, not effects.            */
+/*  GIAx LAYOUT SYSTEM                                           */
+/*  12-column grid · 8px spacing · defined z-layers             */
+/*  Sidebar: 260px expanded → 72px collapsed (icon rail)        */
 /* ============================================================= */
+
+/* ── 12-column content grid ─────────────────────────────────── */
+.giax-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns, 12), minmax(0, 1fr));
+  gap: var(--grid-gutter, 24px);
+  width: 100%;
+  max-width: var(--grid-max-width, 1400px);
+  margin-inline: auto;
+  padding-inline: var(--grid-gutter, 24px);
+}
+
+/* Span helpers: col-span-N */
+.col-1  { grid-column: span 1;  }
+.col-2  { grid-column: span 2;  }
+.col-3  { grid-column: span 3;  }
+.col-4  { grid-column: span 4;  }
+.col-5  { grid-column: span 5;  }
+.col-6  { grid-column: span 6;  }
+.col-7  { grid-column: span 7;  }
+.col-8  { grid-column: span 8;  }
+.col-9  { grid-column: span 9;  }
+.col-10 { grid-column: span 10; }
+.col-11 { grid-column: span 11; }
+.col-12 { grid-column: span 12; }
+
+/* ── Content container (max-width + centred) ─────────────────── */
+.giax-container {
+  width: 100%;
+  max-width: var(--grid-max-width, 1400px);
+  margin-inline: auto;
+  padding-inline: var(--space-lg, 24px);
+}
+
+/* ── Spacing utilities ───────────────────────────────────────── */
+.gap-xs  { gap: var(--space-xs);  }
+.gap-sm  { gap: var(--space-sm);  }
+.gap-md  { gap: var(--space-md);  }
+.gap-lg  { gap: var(--space-lg);  }
+.gap-xl  { gap: var(--space-xl);  }
+.gap-2xl { gap: var(--space-2xl); }
+.gap-3xl { gap: var(--space-3xl); }
+
+.p-xs  { padding: var(--space-xs);  }
+.p-sm  { padding: var(--space-sm);  }
+.p-md  { padding: var(--space-md);  }
+.p-lg  { padding: var(--space-lg);  }
+.p-xl  { padding: var(--space-xl);  }
+
+/* ── Z-index utilities ───────────────────────────────────────── */
+.z-deep    { z-index: var(--z-deep,    0);  }
+.z-surface { z-index: var(--z-surface, 10); }
+.z-card    { z-index: var(--z-card,    20); }
+.z-float   { z-index: var(--z-float,   30); }
+.z-modal   { z-index: var(--z-modal,   40); }
+.z-toast   { z-index: var(--z-toast,   50); }
+
+/* ── Sidebar layout vars ─────────────────────────────────────── */
+/* The sidebar writes --sidebar-current-width on <html> via JS   */
+/* app-chrome reads it to offset the main content column.        */
+:root {
+  --sidebar-current-width: var(--sidebar-width, 260px);
+}
+
+/* Sidebar collapse transition — applied on the aside element itself */
+.sidebar-rail {
+  width: var(--sidebar-current-width);
+  transition:
+    width 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    padding 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: width;
+  overflow: hidden;
+}
+
+/* Main content column offsets to match sidebar */
+.main-offset {
+  padding-left: var(--sidebar-current-width);
+  transition: padding-left 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Dash stars / ambient background: correct z-layer ────────── */
+.dash-stars,
+.dash-spotlight,
+.dash-bloom {
+  z-index: var(--z-deep, 0);
+}
+
+.dash-card {
+  z-index: var(--z-card, 20);
+  position: relative;
+}
+
 
 body {
   background: var(--background);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-size: var(--type-body-size, 15px);
+  line-height: var(--type-body-lh, 1.6);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
 }
 
 /* Flat card surface (kept as a class so existing call sites work). */
@@ -221,7 +555,21 @@ body {
 
 /* Decorative utilities intentionally neutralised — kept as no-ops so the
    ~40 existing call sites keep compiling while the UI stays minimal. */
-.gradient-text { color: var(--foreground); }
+.gradient-text {
+  /* Hero gradient: amber gold → muted coral → deep violet */
+  background: linear-gradient(135deg, #F5A623 0%, #E74C3C 50%, #9B59B6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.ai-gradient {
+  /* AI / intelligence gradient: electric teal → deep violet */
+  background: linear-gradient(90deg, #4ECDC4, #9B59B6);
+}
+.gold-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(245,166,35,0.3), transparent);
+}
 .giax-glow { box-shadow: none; }
 .card-3d { transform: none; }
 .card-3d:hover { transform: none; }
@@ -343,16 +691,32 @@ body {
    deliberate separate step, not done here.
    ──────────────────────────────────────────────────────────────────────────── */
 .dash-scope {
-  --dash-bg: #07070a;
-  --dash-surface: #101116;
-  --dash-card: rgba(255, 255, 255, 0.04);
-  --dash-border: rgba(255, 255, 255, 0.08);
-  --dash-violet: #7c5cff;
-  --dash-violet-soft: rgba(124, 92, 255, 0.16);
-  --dash-amber: #ff9b3d;
-  --dash-text: #ffffff;
-  --dash-muted: #a5a5b0;
-  --dash-success: #00d67a;
+  /* ── Background hierarchy ────────────────────────────────────── */
+  --dash-bg:            #0C0A09;                    /* richer warm charcoal */
+  --dash-surface:       #141110;                    /* surface layer */
+  --dash-card:          rgba(255, 250, 245, 0.03);
+  --dash-border:        rgba(255, 250, 245, 0.05);  /* border-subtle */
+  --dash-border-active: rgba(255, 250, 245, 0.12);  /* border-active */
+
+  /* ── Accent system ───────────────────────────────────────────── */
+  --dash-amber:         #FFB020;                    /* primary — achievement / energy */
+  --dash-amber-hover:   #FFC65C;
+  --dash-amber-glow:    rgba(255, 176, 32, 0.15);
+  --dash-teal:          #3DDDD0;                    /* secondary — AI / intelligence */
+  --dash-teal-hover:    #6EFDF1;
+  --dash-teal-glow:     rgba(61, 221, 208, 0.15);
+  --dash-violet:        #A855F7;                    /* tertiary — knowledge / depth */
+  --dash-violet-soft:   rgba(168, 85, 247, 0.15);
+
+  /* ── Text hierarchy ──────────────────────────────────────────── */
+  --dash-text:          #FDFCFB;                    /* hero text — warm ivory */
+  --dash-primary-text:  #E8E6E3;                    /* primary text */
+  --dash-muted:         #A39E99;                    /* secondary text */
+
+  /* ── Status ──────────────────────────────────────────────────── */
+  --dash-success:       #2ECC71;                    /* emerald — mastery */
+  --dash-warning:       #E67E22;                    /* burnt orange — attention */
+  --dash-danger:        #E74C3C;                    /* muted coral — critical */
 
   position: relative;
   background: var(--dash-bg);
@@ -406,17 +770,76 @@ body {
    by the global rule (transition-duration collapses). */
 .dash-lift {
   transition:
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 260ms ease,
-    box-shadow 260ms ease;
+    transform 300ms var(--ease-smooth),
+    border-color 300ms var(--ease-smooth),
+    box-shadow 300ms var(--ease-smooth);
 }
 .dash-lift:hover {
-  transform: translateY(-3px) scale(1.01);
-  border-color: rgba(124, 92, 255, 0.35);
-  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 30px 70px -28px rgba(124, 92, 255, 0.35);
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
 }
 
-/* Cursor spotlight — a soft violet glow following the pointer, set via CSS vars
+/* Button hover effects */
+.dash-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 200ms ease,
+    filter 200ms ease,
+    box-shadow 200ms ease;
+}
+.dash-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: translateX(-100%);
+  transition: transform 400ms ease-in-out;
+  pointer-events: none;
+}
+.dash-btn:hover::before {
+  transform: translateX(100%);
+}
+
+/* ── Academic Second Brain Animations ────────────────────────── */
+
+/* Stats Row Pulse Animation */
+@keyframes dash-pulse-line {
+  0% { box-shadow: 0 0 0 0 rgba(61, 221, 208, 0); border-color: var(--dash-border); }
+  50% { box-shadow: 0 0 15px 0 rgba(61, 221, 208, 0.08); border-color: rgba(61, 221, 208, 0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(61, 221, 208, 0); border-color: var(--dash-border); }
+}
+
+.dash-stats-pulse {
+  animation: dash-pulse-line 4s infinite ease-in-out;
+}
+.dash-stats-pulse:nth-child(2) { animation-delay: 0.5s; }
+.dash-stats-pulse:nth-child(3) { animation-delay: 1.0s; }
+.dash-stats-pulse:nth-child(4) { animation-delay: 1.5s; }
+.dash-stats-pulse:nth-child(5) { animation-delay: 2.0s; }
+.dash-stats-pulse:nth-child(6) { animation-delay: 2.5s; }
+.dash-stats-pulse:nth-child(7) { animation-delay: 3.0s; }
+
+/* Breathing core */
+@keyframes dash-breathe-core {
+  0%, 100% { transform: scale(0.98); opacity: 0.8; }
+  50% { transform: scale(1.02); opacity: 1; filter: brightness(1.2); }
+}
+.animate-breathe-core {
+  animation: dash-breathe-core 3s infinite ease-in-out;
+}
+
+.dash-btn:hover {
+  transform: scale(1.02);
+  filter: brightness(1.08);
+  box-shadow: 0 4px 20px rgba(245,166,35,0.15);
+}
+.dash-btn:hover::before {
+  transform: translateX(100%);
+}
+
+/* Cursor spotlight — a soft amber glow following the pointer, set via CSS vars
    from JS. Sits above the stars, below the cards. */
 .dash-spotlight {
   position: absolute;
@@ -425,7 +848,7 @@ body {
   pointer-events: none;
   background: radial-gradient(
     600px circle at var(--mx, 50%) var(--my, 20%),
-    rgba(124, 92, 255, 0.1),
+    rgba(245, 166, 35, 0.07),
     transparent 40%
   );
   transition: background 120ms ease-out;
@@ -565,3 +988,234 @@ body {
 .dash-holo-cone { animation: dash-holo-pulse 4.5s ease-in-out infinite; transform-origin: center; }
 .dash-orbit-spin { animation: dash-orbit 26s linear infinite; transform-origin: 150px 120px; }
 .dash-orbit-spin-rev { animation: dash-orbit 34s linear infinite reverse; transform-origin: 150px 120px; }
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
+  25% { opacity: 0.8; transform: scale(0.95) translateY(1px); filter: brightness(0.8); }
+  50% { opacity: 1; transform: scale(1.05) translateY(-1px); filter: brightness(1.2); }
+  75% { opacity: 0.9; transform: scale(0.98) translateY(0.5px); filter: brightness(0.9); }
+}
+.animate-flicker {
+  animation: flicker 2s infinite ease-in-out;
+  transform-origin: bottom center;
+}
+
+/* ============================================================= */
+/* KNOWLEDGE ORB (Dashboard Hero Visual)                         */
+/* ============================================================= */
+
+.knowledge-orb-container {
+  perspective: 1000px;
+}
+
+.orb-sphere {
+  box-shadow: inset 0 0 60px rgba(245, 166, 35, 0.4),
+              0 0 40px rgba(78, 205, 196, 0.2);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05), rgba(10,10,15,0.8) 80%);
+  animation: orb-pulse 4s ease-in-out infinite;
+  backdrop-filter: blur(2px);
+}
+
+.orb-crystalline-shell {
+  box-shadow: inset 0 0 20px rgba(255,255,255,0.1);
+  background: radial-gradient(circle at 70% 70%, rgba(78, 205, 196, 0.1), transparent 50%);
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+.orb-neurons {
+  animation: orb-rotate 20s linear infinite;
+  transform-style: preserve-3d;
+}
+
+.synapse {
+  stroke-dasharray: 10 50;
+  animation: synapse-flow 3s linear infinite;
+}
+
+.synapse.delay-1 { animation-delay: -1s; stroke-dasharray: 15 40; }
+.synapse.delay-2 { animation-delay: -2s; stroke-dasharray: 8 60; }
+.synapse.delay-3 { animation-delay: -0.5s; stroke-dasharray: 20 30; }
+
+.neuron {
+  animation: neuron-pulse 2s ease-in-out infinite alternate;
+}
+
+.neuron-core {
+  animation: neuron-pulse 1.5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 4px rgba(245, 166, 35, 0.8));
+}
+
+.orb-rings {
+  transform-style: preserve-3d;
+}
+
+.orb-ring {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  border: 1px solid rgba(78, 205, 196, 0.15);
+  transform-style: preserve-3d;
+}
+
+.ring-1 { animation: ring-rotate-1 30s linear infinite; }
+.ring-2 { animation: ring-rotate-2 35s linear infinite reverse; }
+.ring-3 { animation: ring-rotate-3 25s linear infinite; }
+
+.ring-path {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 10px rgba(78, 205, 196, 0.1), 0 0 10px rgba(78, 205, 196, 0.05);
+}
+
+.glyph {
+  position: absolute;
+  /* Distribute glyphs correctly around the rotated edge using transform-origin */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: #4ECDC4;
+  text-shadow: 0 0 8px rgba(78, 205, 196, 0.8);
+  transform-style: preserve-3d;
+}
+
+.glyph span {
+  display: block;
+  transform: translateY(-50%) rotateX(-90deg);
+  animation: glyph-fade 5s ease-in-out infinite;
+}
+
+/* Distribute glyphs around the ring */
+.glyph-1 { transform: rotate(0deg); }
+.glyph-2 { transform: rotate(90deg); }
+.glyph-2 span { animation-delay: -1.2s; }
+.glyph-3 { transform: rotate(180deg); }
+.glyph-3 span { animation-delay: -3.5s; }
+.glyph-4 { transform: rotate(270deg); }
+.glyph-4 span { animation-delay: -2s; }
+
+.glyph-5 { transform: rotate(45deg); color: #F5A623; text-shadow: 0 0 8px rgba(245, 166, 35, 0.8); }
+.glyph-5 span { animation-delay: -0.5s; }
+.glyph-6 { transform: rotate(135deg); color: #F5A623; text-shadow: 0 0 8px rgba(245, 166, 35, 0.8); }
+.glyph-6 span { animation-delay: -2.2s; }
+.glyph-7 { transform: rotate(225deg); color: #F5A623; text-shadow: 0 0 8px rgba(245, 166, 35, 0.8); }
+.glyph-7 span { animation-delay: -4.1s; }
+.glyph-8 { transform: rotate(315deg); color: #F5A623; text-shadow: 0 0 8px rgba(245, 166, 35, 0.8); }
+.glyph-8 span { animation-delay: -1.8s; }
+
+.glyph-9 { transform: rotate(30deg); color: #9B59B6; text-shadow: 0 0 8px rgba(155, 89, 182, 0.8); }
+.glyph-9 span { animation-delay: -1s; }
+.glyph-10 { transform: rotate(150deg); color: #9B59B6; text-shadow: 0 0 8px rgba(155, 89, 182, 0.8); }
+.glyph-10 span { animation-delay: -3.2s; }
+.glyph-11 { transform: rotate(270deg); color: #9B59B6; text-shadow: 0 0 8px rgba(155, 89, 182, 0.8); }
+.glyph-11 span { animation-delay: -0.8s; }
+
+.data-particle {
+  transform: rotate(var(--angle)) translateY(var(--distance));
+  animation: particle-stream var(--duration) linear infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+  box-shadow: 0 0 8px var(--dash-amber);
+}
+
+@keyframes orb-pulse {
+  0%, 100% { transform: scale(1); box-shadow: inset 0 0 60px rgba(245, 166, 35, 0.3), 0 0 40px rgba(78, 205, 196, 0.15); }
+  50% { transform: scale(1.02); box-shadow: inset 0 0 80px rgba(245, 166, 35, 0.5), 0 0 60px rgba(78, 205, 196, 0.3); }
+}
+
+@keyframes orb-rotate {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+@keyframes synapse-flow {
+  from { stroke-dashoffset: 60; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes neuron-pulse {
+  from { opacity: 0.5; r: 1.5; }
+  to { opacity: 1; r: 2.5; }
+}
+
+@keyframes ring-rotate-1 {
+  from { transform: rotateX(75deg) rotateY(15deg) rotateZ(0deg); }
+  to { transform: rotateX(75deg) rotateY(15deg) rotateZ(360deg); }
+}
+
+@keyframes ring-rotate-2 {
+  from { transform: rotateX(65deg) rotateY(-20deg) rotateZ(0deg); }
+  to { transform: rotateX(65deg) rotateY(-20deg) rotateZ(360deg); }
+}
+
+@keyframes ring-rotate-3 {
+  from { transform: rotateX(80deg) rotateY(45deg) rotateZ(0deg); }
+  to { transform: rotateX(80deg) rotateY(45deg) rotateZ(360deg); }
+}
+
+@keyframes glyph-fade {
+  0%, 100% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+}
+
+@keyframes particle-stream {
+  0% { transform: rotate(var(--angle)) translateY(var(--distance)); opacity: 0; }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.2; }
+  100% { transform: rotate(var(--angle)) translateY(0); opacity: 0; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Neural Gateway — the living login surface. All scoped to .auth-scope so it
+   cannot touch the rest of the app; all animation stilled by the global
+   reduced-motion rule.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* dim base mesh, always on, breathing very slowly */
+.neural-base {
+  opacity: 0.5;
+  animation: neural-pulse 7s ease-in-out infinite;
+}
+@keyframes neural-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.62; }
+}
+/* bright mesh, revealed only near the cursor via a radial mask */
+.neural-lit {
+  opacity: 0.95;
+  -webkit-mask-image: radial-gradient(240px circle at var(--nx, 50%) var(--ny, 28%), #000 0%, rgba(0, 0, 0, 0.35) 42%, transparent 66%);
+  mask-image: radial-gradient(240px circle at var(--nx, 50%) var(--ny, 28%), #000 0%, rgba(0, 0, 0, 0.35) 42%, transparent 66%);
+}
+
+/* parallax tilt on the form monolith */
+.auth-tilt {
+  transform: perspective(1100px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Neural Ignition — a concentric shockwave on hover of the primary action */
+.neural-ignite { position: relative; }
+.neural-ignite::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #818cf8;
+  opacity: 0;
+  pointer-events: none;
+}
+.neural-ignite:hover::after {
+  animation: neural-shock 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes neural-shock {
+  0% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.22); }
+}

@@ -125,7 +125,7 @@ export default function StudyPlanPage() {
       {!plan && !loading && (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 py-16 text-center text-muted-foreground">
           <Target className="h-10 w-10 opacity-40" />
-          <p className="font-medium">Your adaptive plan will appear here.</p>
+          <p className="font-medium">No path? No problem. I'll build one in 30 seconds.</p>
           <p className="text-sm">Pick subjects and hit “Generate Plan”.</p>
         </div>
       )}

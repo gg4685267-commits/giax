@@ -36,7 +36,7 @@ export function MisconceptionPanel({ items }: { items: MisconceptionItem[] }) {
       <PremiumCard className="py-8 text-center text-muted-foreground">
         <AlertTriangle className="mx-auto mb-3 h-7 w-7 opacity-40" />
         <p className="text-sm">
-          No misconceptions traced yet. Take a mock test — every wrong answer gets diagnosed here.
+          No misconceptions traced yet. Test Myself — every wrong answer gets diagnosed here.
         </p>
       </PremiumCard>
     );

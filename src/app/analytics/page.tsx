@@ -42,13 +42,13 @@ export default async function AnalyticsPage() {
       icon: Clock,
     },
     {
-      title: "Answer accuracy",
+      title: "Precision",
       value: a.totals.accuracy !== null ? `${a.totals.accuracy.toFixed(1)}%` : "—",
       sub: `${a.totals.answers} answer${a.totals.answers === 1 ? "" : "s"}`,
       icon: Target,
     },
     {
-      title: "Concepts tracked",
+      title: "In My Model",
       value: `${a.totals.conceptsTouched}`,
       sub: "in your knowledge model",
       icon: TrendingUp,

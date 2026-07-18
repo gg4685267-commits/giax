@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Geist, Geist_Mono } from "next/font/google";
+
 import { ThemeProvider } from "@/components/theme-provider";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -9,16 +9,41 @@ import { Toaster } from "@/components/ui/sonner";
 import { AccentApplier } from "@/components/accent-applier";
 import { PreferencesApplier } from "@/components/preferences-applier";
 import { AppChrome } from "@/components/layout/app-chrome";
+import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/**
+ * Inter — primary sans-serif. Clean, highly legible at all sizes.
+ * Loaded with `display: swap` so text renders immediately with the fallback
+ * while Inter downloads — no invisible-text flash on first load.
+ */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
+  axes: ["opsz"],   /* optical-size axis for best rendering at small + large sizes */
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/**
+ * Playfair Display — display/serif used exclusively for the student name in the
+ * hero greeting. High-contrast, editorial feel without being overly formal.
+ */
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "700", "800"],
+});
+
+/**
+ * JetBrains Mono — monospace for stats numbers, code snippets, formulas.
+ * Tabular numerals built-in; no extra font-variant-numeric needed.
+ */
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -50,7 +75,7 @@ export default async function RootLayout({
   return (
       <html
         lang="en"
-        className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+        className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} h-full antialiased`}
         suppressHydrationWarning
       >
         <body className="min-h-full flex flex-col md:flex-row bg-background text-foreground">

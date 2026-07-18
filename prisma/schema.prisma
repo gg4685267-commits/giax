@@ -181,6 +181,9 @@ model Topic {
   materials StudyMaterial[]
   progress  StudentProgress[]
   
+  prerequisites   Topic[] @relation("TopicPrerequisites")
+  prerequisiteFor Topic[] @relation("TopicPrerequisites")
+  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

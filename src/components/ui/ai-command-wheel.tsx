@@ -25,7 +25,7 @@ interface Feature {
 }
 
 const FEATURES: Feature[] = [
-  { id: "readiness", name: "Readiness AI", desc: "Honest readiness, calibration and root-cause tracing.", href: "/academic/intelligence", icon: Gauge, color: "#c084fc", keywords: "readiness calibration misconceptions forecast chronotype" },
+  { id: "readiness", name: "Exam Oracle", desc: "Honest readiness, calibration and root-cause tracing.", href: "/academic/intelligence", icon: Gauge, color: "#c084fc", keywords: "readiness calibration misconceptions forecast chronotype" },
   { id: "mock", name: "Mock Tests", desc: "Exam-style MCQs with confidence tracking and autopsy.", href: "/academic/mock-tests", icon: BrainCircuit, color: "#6366f1", keywords: "mock test exam mcq quiz practice autopsy" },
   { id: "syllabus", name: "RTU Syllabus", desc: "Weightage, predicted questions and SGPA forecast.", href: "/academic/syllabus", icon: BookOpenCheck, color: "#f59e0b", keywords: "syllabus rtu weightage predicted questions revision" },
   { id: "plan", name: "Study Plan", desc: "Adaptive plan from your decay curves and sharp hours.", href: "/academic/study-plan", icon: Sparkles, color: "#22d3ee", keywords: "study plan adaptive schedule spaced repetition" },

@@ -226,6 +226,12 @@ export default async function UniversePage({
           <h1 className="text-4xl font-bold tracking-tight">Knowledge Universe</h1>
           <p className="mt-1 text-muted-foreground">A real, ingested map of academic knowledge — not notes.</p>
         </div>
+        <Link 
+          href="/academic/universe-3d" 
+          className="ml-auto flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+        >
+          <Network className="h-4 w-4" /> Open 3D Map
+        </Link>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

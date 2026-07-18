@@ -14,9 +14,10 @@ import { getStudyPreferences } from "@/server/services/academic-data";
 import { getSessionUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { MisconceptionPanel } from "@/components/academic/misconception-panel";
+import { PredictiveReadiness } from "@/components/academic/predictive-readiness";
 import { PremiumCard } from "@/components/ui/premium-card";
 
-export const metadata = { title: "Readiness AI · GIAx" };
+export const metadata = { title: "Exam Oracle · GIAx" };
 
 const hourLabel = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
@@ -50,67 +51,8 @@ export default async function IntelligencePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 p-2">
-      {/* ---- Feature 8: Honest Readiness — interval, never a verdict ---- */}
-      {user && readiness && calibration && calibration.total > 0 && (
-        <section className="space-y-4">
-          <div>
-            <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-              <Gauge className="h-6 w-6 text-primary" /> Honest readiness
-            </h2>
-            <p className="mt-1 text-muted-foreground">
-              Built only from your own answers, projected to{" "}
-              {examDate ? new Date(examDate).toLocaleDateString() : "3 weeks out"}.
-            </p>
-          </div>
-
-          <PremiumCard className="space-y-4">
-            <div className="flex flex-wrap items-end gap-4">
-              <div>
-                <div className="text-5xl font-bold tabular-nums">{readiness.estimate}%</div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  likely range{" "}
-                  <strong className="tabular-nums text-foreground">
-                    {readiness.ciLow}–{readiness.ciHigh}%
-                  </strong>{" "}
-                  · {readiness.evidenceN} answers of evidence
-                </p>
-              </div>
-            </div>
-
-            {/* The interval, drawn honestly. */}
-            <div className="relative h-2 w-full rounded-full bg-secondary">
-              <div
-                className="absolute h-2 rounded-full bg-primary/30"
-                style={{ left: `${readiness.ciLow}%`, width: `${readiness.ciHigh - readiness.ciLow}%` }}
-              />
-              <div
-                className="absolute top-1/2 h-4 w-0.5 -translate-y-1/2 bg-primary"
-                style={{ left: `${readiness.estimate}%` }}
-              />
-            </div>
-
-            {readiness.drivers.length > 0 && (
-              <div className="space-y-1.5 border-t border-border pt-3">
-                <p className="text-sm font-medium">What moves this number</p>
-                {readiness.drivers.map((d) => (
-                  <div key={d.label} className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{d.label}</span>
-                    <span
-                      className={`tabular-nums ${d.effect < 0 ? "text-red-500" : "text-muted-foreground"}`}
-                    >
-                      {d.effect === 0 ? "—" : `${d.effect > 0 ? "+" : ""}${d.effect.toFixed(1)} pts`}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <p className="rounded-lg border border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
-              {readiness.caveat}
-            </p>
-          </PremiumCard>
-        </section>
-      )}
+      {/* ---- Feature 8: Predictive Readiness ---- */}
+      <PredictiveReadiness />
 
       {/* ---- Feature 4: Retention forecast ---- */}
       {user && forecast && forecast.rows.length > 0 && (
@@ -244,7 +186,7 @@ export default async function IntelligencePage() {
             <p className="text-sm">
               No answers recorded yet.{" "}
               <Link href="/academic/mock-tests" className="font-medium text-primary hover:underline">
-                Take a mock test
+                Test Myself
               </Link>{" "}
               — rating how sure you are is what powers this.
             </p>

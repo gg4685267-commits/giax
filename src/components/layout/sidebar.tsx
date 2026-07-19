@@ -137,8 +137,9 @@ export function Sidebar() {
       animate={{ x: 0 }}
       transition={{ delay: 0.2, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
       className={cn(
-        "fixed left-0 top-0 hidden h-screen flex-col",
-        "border-r border-border/60 bg-sidebar",
+        "fixed left-4 top-4 bottom-4 hidden h-[calc(100vh-2rem)] flex-col",
+        "border border-[rgba(255,255,255,0.08)] bg-sidebar/70 backdrop-blur-2xl rounded-3xl",
+        "shadow-[0_8px_32px_rgba(0,0,0,0.5),0_1px_1px_rgba(255,255,255,0.05)_inset]",
         "z-[40]",
         "sidebar-rail",
         "py-6",

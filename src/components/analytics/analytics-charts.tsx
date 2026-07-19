@@ -76,7 +76,13 @@ export function AnalyticsCharts({
         name: "Minutes studied",
         type: "bar",
         data: studyByDay.map((d) => d.minutes),
-        itemStyle: { color: "#f97316", borderRadius: [4, 4, 0, 0] },
+        itemStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: '#f97316' }, { offset: 1, color: 'rgba(249,115,22,0.1)' }]
+          },
+          borderRadius: [4, 4, 0, 0]
+        },
       },
     ],
   };
@@ -99,9 +105,14 @@ export function AnalyticsCharts({
         type: "line",
         smooth: true,
         data: accuracyTrend.map((d) => Number(d.accuracy.toFixed(1))),
-        lineStyle: { width: 3, color: "#22c55e" },
-        itemStyle: { color: "#22c55e" },
-        areaStyle: { color: "rgba(34,197,94,0.10)" },
+        lineStyle: { width: 4, color: "#4ECDC4" },
+        itemStyle: { color: "#4ECDC4", borderWidth: 2, borderColor: "#fff" },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: 'rgba(78,205,196,0.5)' }, { offset: 1, color: 'rgba(78,205,196,0.01)' }]
+          }
+        },
       },
     ],
   };
@@ -116,7 +127,13 @@ export function AnalyticsCharts({
         name: "Concepts",
         type: "bar",
         data: masteryDistribution.map((b) => b.count),
-        itemStyle: { color: "#60a5fa", borderRadius: [4, 4, 0, 0] },
+        itemStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: '#A855F7' }, { offset: 1, color: 'rgba(168,85,247,0.1)' }]
+          },
+          borderRadius: [4, 4, 0, 0]
+        },
       },
     ],
   };

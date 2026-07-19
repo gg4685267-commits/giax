@@ -64,7 +64,7 @@ export function AuthShell({
 
       <div className="relative mx-auto grid min-h-screen w-full max-w-[1180px] grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:px-10">
         {/* Left: identity + form — the "Cognitive Monolith", tilting to the cursor */}
-        <div className={`auth-tilt mx-auto w-full ${wide ? "max-w-lg" : "max-w-[26rem]"}`}>
+        <div className={`auth-tilt relative mx-auto w-full ${wide ? "max-w-lg" : "max-w-[26rem]"} rounded-3xl border border-white/10 bg-white/5 p-10 backdrop-blur-3xl shadow-[0_16px_64px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.1)_inset]`}>
           <Link
             href="/academic"
             className="mb-10 inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--auth-bg)]"

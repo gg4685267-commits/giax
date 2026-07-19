@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AccentApplier } from "@/components/accent-applier";
 import { PreferencesApplier } from "@/components/preferences-applier";
 import { AppChrome } from "@/components/layout/app-chrome";
+import { SpaceBackground } from "@/components/three/space-background";
 import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -89,6 +90,7 @@ export default async function RootLayout({
             <AppProviders>
               <AccentApplier />
               <PreferencesApplier />
+              <SpaceBackground />
               <AppChrome
                 sidebar={<Sidebar />}
                 header={<Header />}

@@ -16,9 +16,11 @@ import { UserMenu } from "./user-menu";
 export function Header() {
   return (
     <header
-      className="sticky top-0 flex w-full items-center justify-between border-b border-border/60 bg-background/95 backdrop-blur-sm px-6"
+      className="sticky top-4 mx-auto mt-4 flex items-center justify-between border border-[rgba(255,255,255,0.08)] bg-background/70 backdrop-blur-2xl rounded-3xl px-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
       style={{
         height: "var(--header-height, 64px)",
+        width: "calc(100% - 32px)",
+        maxWidth: "var(--grid-max-width, 1400px)",
         zIndex: "var(--z-float, 30)",
       }}
     >
